@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Pro - Hospital Management</title>
+<style>
+:root{color-scheme:light;--p:#d97706;--p2:#b45309;--navy:#1c1f26;--teal:#d97706;--teal2:#b45309;--mint:#fff7ed;--soft:#fff7ed;--bg:#eef0f3;--ink:#111827;--mut:#667085;--ln:#dfe3ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+button{font:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+
+/* layout */
+body{background:var(--bg)}
+.sb{position:fixed;inset:0 auto 0 0;width:208px;background:#1c1f26;display:flex;flex-direction:column;padding:14px 12px;gap:4px;z-index:7}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:16px;padding:4px 6px 16px}
+.brand i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:900}
+.nv{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#aeb6c4;font-weight:600;font-size:13.5px}
+.nv::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
+.nv:hover{background:rgba(255,255,255,.07);color:#fff}
+.nv.on{background:#d97706;color:#fff}
+.sbf{margin-top:auto;display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
+.wrap{margin-left:208px;min-height:100vh}
+.hd{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;height:58px;padding:0 20px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.hd h1{margin:0 14px 0 0;font-size:18px;color:var(--navy)}
+.search{flex:1;max-width:340px;margin-right:auto}
+#cmd{width:100%;height:36px;border:1px solid #d9dee6;border-radius:10px;padding:0 12px;background:#f6f7f9}
+#cmd:focus{outline:0;border-color:var(--p);background:#fff;box-shadow:0 0 0 3px rgba(217,119,6,.18)}
+.tb{height:36px;padding:0 14px;border-radius:10px;border:1px solid #d9dee6;background:#fff;color:#2b3340;font-weight:600;font-size:13px;white-space:nowrap}
+.tb:hover{background:var(--soft);border-color:#f3c98f;color:var(--p2)}
+.tb.go{background:var(--p);border-color:var(--p);color:#fff}
+.tb.go:hover{background:var(--p2);color:#fff}
+kbd{font:600 10px ui-monospace,Consolas,monospace;background:#eef0f3;color:#667085;border-radius:4px;padding:1px 4px;margin-left:5px}
+.tb.go kbd{background:rgba(255,255,255,.25);color:#fff}
+.view{display:none}.view.on{display:block}
+.modOnly{display:none}
+body[data-v=inv] .repOnly,body[data-v=acc] .repOnly{display:none}
+body[data-v=inv] .modOnly,body[data-v=acc] .modOnly{display:inline-block}
+.strip{position:sticky;top:58px;z-index:5;display:flex;align-items:center;gap:10px;padding:7px 20px;background:#fff;border-bottom:1px solid var(--ln)}
+.strip>b{font-size:12px;color:var(--mut)}
+#chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.chip{padding:5px 13px;border-radius:99px;border:1px solid var(--ln);background:#f7f7f8;font-weight:700;font-size:12px;color:#2b3340}
+.chip:hover{background:var(--soft);border-color:#f3c98f;color:var(--p2)}
+.chip:focus{background:var(--p);border-color:var(--p);color:#fff;outline:0;box-shadow:0 0 0 3px rgba(217,119,6,.25)}
+.keys{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.app{display:block}
+main{padding:14px 10px 40px}
+/* modules */
+.mod{padding:18px 22px 40px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:21px;color:var(--navy)}
+.stat span{font-size:12px;color:var(--mut)}
+.stat.g b{color:#067647}.stat.r b{color:#b42318}
+.tbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.tbar input,.tbar select{height:36px;border:1px solid #d9dee6;border-radius:10px;padding:0 12px;background:#fff}
+.tbar input{width:260px}
+.dt{background:#fff;border:1px solid var(--ln);border-radius:14px;overflow:hidden;font-size:13px}
+.dt th{background:#1c1f26;color:#fff;padding:9px 10px;text-align:left;font-size:12px;font-weight:700}
+.dt td{padding:8px 10px;border-bottom:1px solid #eef0f3}
+.dt td:nth-child(n){color:inherit;font-size:13px;font-weight:400}
+.dt td:first-child{font-weight:700}
+.dt td.r{text-align:right}
+.bd{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:#eef0f3;color:#475467}
+.bd.r{background:#fee4e2;color:#b42318}.bd.g{background:#dcfae6;color:#067647}.bd.y{background:#fef0c7;color:#b54708}
+.mb{border:1px solid #d9dee6;background:#fff;border-radius:7px;padding:3px 9px;font-weight:700;font-size:12px;margin-right:3px}
+.mb:hover{background:var(--soft);border-color:#f3c98f}
+.mb.d{color:#b42318}
+.ph{display:none;font-weight:800;font-size:16px;margin-bottom:8px;color:#111}
+.fld select{width:100%;padding:8px 10px;border:1px solid #c6d2e0;border-radius:8px;background:#fff}
+
+/* report paper */
+.page{width:100%;max-width:800px;min-height:1000px;margin:0 auto;background:#fff;padding:0 0 22px;box-shadow:0 1px 3px rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.1);display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif}
+.page::before{content:"";display:block;height:6px;background:var(--p)}
+.page>*{margin-left:28px;margin-right:28px}
+.hdr{display:flex;align-items:center;gap:14px;margin-top:14px;padding-bottom:8px;border-bottom:2px solid var(--navy)}
+.hdr img{max-width:200px;object-fit:contain}
+.hdr .tx{flex:1;text-align:center}
+#hname{font-size:23px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.4px;line-height:1.15}
+#haddr{font-size:11.5px;color:#4b5b53;white-space:pre-line;margin-top:2px;line-height:1.4}
+.pt{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:8px;border:1px solid #c5d1ca;background:#c5d1ca;border-radius:4px;overflow:hidden;padding:0}
+.pt label:nth-child(5):last-child{grid-column:span 2}
+.pt label{display:flex;flex-direction:column;gap:0;padding:4px 10px;background:#faf8f5;border:0;border-radius:0;font-size:10px;font-weight:700;color:var(--mut)}
+.pt label:focus-within{background:#fff;box-shadow:inset 0 -2px 0 var(--p)}
+.pt input,.pt b{border:0;background:transparent;font-size:13.5px;font-weight:700;color:var(--ink);padding:0;outline:0;min-width:0}
+.ttl{display:block;text-align:center;margin-top:12px;margin-bottom:6px;font-size:13.5px;font-weight:800;letter-spacing:3px;color:var(--navy);padding:0;background:none;border-radius:0}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+#rep{margin-bottom:auto;width:calc(100% - 56px)}
+thead{display:table-header-group}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:5px 8px;font-size:10.5px;font-weight:700}
+tbody td{padding:3px 8px;border-bottom:1px solid #e3ebe6;vertical-align:middle}
+tbody tr:not(.sec):not(.sub):not(.cmt):hover td{background:#fffaf3}
+td:nth-child(1){font-weight:600;color:#1e293b}
+td:nth-child(3),td:nth-child(4){color:#5b6b62;font-size:12px}
+tr.sec td{border-top:9px solid #fff;background:var(--soft);background-clip:padding-box;border-bottom:1px solid #e3c9a4;text-align:center;font-weight:800;font-size:12px;letter-spacing:.8px;color:var(--navy);padding:4px 8px;text-transform:uppercase}
+tr.sec .x{margin-left:8px;width:22px;height:22px;border-radius:50%;border:1px solid #c5d1ca;background:#fff;color:#8a9a91;padding:0;line-height:1}
+tr.sec .x:hover{background:#d92d20;border-color:#d92d20;color:#fff}
+tr.sub td{color:var(--p2);font-weight:800;font-size:11px;border-bottom:1.5px solid var(--p);padding:6px 8px 2px}
+tr.cmt td{background:#faf8f5;border-left:3px solid var(--p);border-bottom:0;font-size:12px;padding:3px 8px}
+.cw{display:flex;gap:6px;align-items:flex-start}
+.cin{flex:1;border:0;background:transparent;resize:none;overflow:hidden;font-style:italic;outline:0;min-width:0;line-height:1.3}
+input.res{width:100%;border:0;background:transparent;padding:1px 4px;font-size:13px;color:var(--navy);outline:0}
+input.res:focus,.cin:focus{background:#fff7ed;box-shadow:inset 0 0 0 1px #f5b567;border-radius:2px}
+tbody.bl td{border:0;padding:0}
+tbody.bl .x{border:0;background:transparent;opacity:.25;float:right}
+tbody.bl:hover .x{opacity:1}
+.bl-area{display:block;width:100%;min-height:42px;border:0;outline:0;resize:none;overflow:hidden;background:transparent;font:inherit;line-height:21px}
+.foot{margin-top:24px;padding-top:8px;border-top:2px solid var(--navy);text-align:right;white-space:pre-line;color:var(--navy);font-weight:600;font-size:12.5px}
+.foot:empty{display:none}
+.inv{display:none}
+
+/* modal */
+.modal{display:none;position:fixed;inset:0;z-index:20;background:rgba(8,28,50,.58);overflow:auto;padding:26px 12px}
+.modal.open{display:block}
+.box{max-width:860px;margin:0 auto;background:#fff;border-radius:20px;border:1px solid var(--ln);padding:20px;box-shadow:0 30px 80px rgba(5,20,40,.45)}
+.box h3{margin:0 0 10px;color:var(--navy);font-size:18px}
+.tabs{display:flex;gap:4px;padding:4px;background:#edf1f6;border-radius:10px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:90px;border:0;background:transparent;padding:9px;border-radius:8px;font-weight:700;color:var(--mut)}
+.tabs button:hover{background:#fff;color:var(--teal2)}
+.tabs button.on{background:var(--navy);color:#fff}
+.two{display:flex;gap:14px;flex-wrap:wrap}
+.sl{flex:0 0 240px;display:flex;flex-direction:column;gap:5px}
+.sr{display:flex;gap:4px}
+.sr>button:first-child{flex:1;min-width:0;text-align:left;padding:7px 9px;border:1px solid var(--ln);background:#f6f9fc;border-radius:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr>button.on{background:var(--mint);border-color:var(--teal);color:var(--teal2);font-weight:700}
+.mv{padding:6px 8px;border:1px solid var(--ln);background:#f6f9fc;border-radius:7px}
+.mv:disabled{opacity:.3}
+.se{flex:1;min-width:270px}
+.fld label,.se>label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px;color:var(--navy)}
+.fld input,.fld textarea,.se>input,.se>textarea,.top input{width:100%;padding:8px 10px;border:1px solid #c6d2e0;border-radius:8px}
+.se table input{width:100%;border:0;padding:4px;background:transparent}
+.se table th{background:#e8eff6;color:var(--navy);font-size:11.5px;padding:6px;text-align:left}
+.se table td{border:1px solid #dbe3ec;padding:0}
+.fld input:focus,.fld textarea:focus,.se input:focus,.se textarea:focus,.top input:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,134,.22)}
+.btn{padding:8px 15px;border:1px solid #cbd6e3;background:#f3f6fa;border-radius:8px;font-weight:600;color:#2b4260;margin:8px 6px 0 0}
+.btn:hover{background:#fff;border-color:var(--teal);color:var(--teal2)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover{background:#12929d}
+.btn.red{color:#b42318;border-color:#f0c4c0;background:#fff}
+.btn.red:hover{background:#b42318;color:#fff}
+.xb{border:0;background:transparent;color:#b42318;font-size:15px;padding:4px 8px}
+.pz{border:2px dashed #b3c4d8;border-radius:10px;padding:14px;text-align:center;color:var(--mut);background:#f6f9fc;margin:6px 0}
+.pz:focus{border-color:var(--teal);background:var(--mint);outline:0}
+small{color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top input{width:260px}
+.list th{background:#e8eff6;color:var(--navy);padding:8px;text-align:left;font-size:12px}
+.list td{padding:8px;border-bottom:1px solid var(--ln)}
+.list .btn{margin:0 4px 0 0;padding:5px 10px}
+.itot{width:55%;margin:10px 0 0 auto}
+.itot td{padding:6px 10px;border-bottom:1px solid #dde4ec}
+.itot td:last-child{text-align:right}
+.itot tr.net td{background:var(--navy);color:#fff;font-weight:800;border:0}
+
+/* lock */
+#lock{display:none;position:fixed;inset:0;z-index:99;background:rgba(15,23,42,.8);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
+body.locked #lock{display:flex}
+body.locked{overflow:hidden}
+body.locked .sb,body.locked .wrap{filter:blur(8px);pointer-events:none}
+.lk{width:100%;max-width:400px;background:#fff;border-radius:12px;border-top:4px solid var(--teal);padding:24px}
+.lk h3{margin:0 0 12px;color:var(--navy)}
+.lk input{width:100%;padding:10px;border:1px solid #c6d2e0;border-radius:8px;margin-bottom:8px}
+#lkErr{min-height:18px;color:#d92d20;font-weight:600;font-size:12.5px}
+
+@media (max-width:980px){.sb{width:62px}.sb span,.brand span{display:none}.wrap{margin-left:62px}.stats{grid-template-columns:1fr 1fr}kbd{display:none}.search{margin-left:8px}.pt{grid-template-columns:1fr 1fr}.page>*{margin-left:16px;margin-right:16px}#rep{width:calc(100% - 32px)}.keys{display:none}}
+@media print{
+ @page{margin:12mm}
+ body{background:#fff}
+ .sb,.hd,.strip,.modal,.noprint,#lock{display:none!important}
+ .wrap{margin:0}
+ .view:not(.on){display:none!important}
+ .mod{padding:0}
+ .ph{display:block}
+ .dt{border-radius:0}
+ .dt th{background:#eee!important;color:#000!important}
+ .app{display:block;padding:0;max-width:none}
+ .page{box-shadow:none;max-width:none;border-radius:0;min-height:0;display:block;padding:0 0 65px}
+ .page>*{margin-left:0;margin-right:0}
+ #rep{width:100%}
+ .page::before{height:5px}
+ tr.cmt.empty{display:none}
+ tr{break-inside:avoid}
+ body.keep tbody{break-inside:avoid}
+ .foot{position:fixed;bottom:0;left:0;right:0;background:#fff;margin:0}
+ .page.inv{display:none}
+ body.pinv .page{display:none}
+ body.pinv .inv{display:block}
+}
+
+/* ===================== v6 overrides ===================== */
+body[data-v=doc] .repOnly{display:none}
+body[data-v=doc] .modOnly{display:inline-block}
+
+/* report screen: paper + right glass test panel */
+.app{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;padding:14px 16px 30px;align-items:start}
+main{padding:0;min-width:0}
+.side{position:sticky;top:72px;max-height:calc(100vh - 88px);overflow-y:auto;padding:12px;border-radius:20px;background:linear-gradient(160deg,#fbd9a6 0%,#f2b05f 48%,#fde4c4 100%);border:1px solid rgba(255,255,255,.65);box-shadow:0 10px 30px rgba(217,119,6,.28)}
+.side h4{margin:2px 4px 10px;font-size:13px;font-weight:800;color:#7a3e03}
+#chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{padding:17px 6px;font-size:13px;font-weight:800;line-height:1.15;color:#5b2d02;letter-spacing:.3px;word-break:break-word;border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,255,255,.2));-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 16px rgba(120,60,0,.2),inset 0 1px 0 rgba(255,255,255,.95);text-shadow:0 1px 0 rgba(255,255,255,.55);transition:.14s}
+.chip:hover{background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.4));transform:translateY(-2px);box-shadow:0 12px 24px rgba(120,60,0,.3),inset 0 1px 0 #fff;color:#b45309}
+.chip:focus{background:linear-gradient(145deg,#f59e0b,#d97706);color:#fff;text-shadow:none;border-color:#fff;outline:0;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 8px 20px rgba(180,83,9,.45)}
+.keys{display:block;margin-top:12px;font-size:11.5px;color:#7a3e03;white-space:normal;line-height:1.5}
+
+/* ---------- new report print format (screen = print) ---------- */
+.page{max-width:820px;margin:0 auto;border-radius:0;border:1px solid #cfd6df;padding:18px 30px 16px;box-shadow:0 2px 10px rgba(0,0,0,.1);font-size:12px;color:#111;min-height:0}
+.page::before{display:none}
+.page>*{margin-left:0;margin-right:0}
+.hdr{margin-top:0;gap:16px;padding-bottom:8px;border-bottom:2px solid #111}
+.hdr .tx{text-align:center}
+#hname,.hn{font-size:22px;font-weight:800;color:#0d2a4a;text-transform:uppercase;letter-spacing:.3px;line-height:1.15}
+#haddr,.ha{font-size:11.5px;color:#333;white-space:pre-line;margin-top:3px;line-height:1.4}
+.pt{grid-template-columns:1fr 1fr;gap:1px;margin-top:9px;border:1px solid #7d8998;background:#7d8998;border-radius:0;overflow:hidden;padding:0}
+.pt label{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;padding:0 0 0 8px;background:#fff;border:0;border-radius:0;font-size:11px;font-weight:700;color:#222;white-space:nowrap}
+.pt label:nth-child(5):last-child{grid-column:span 2}
+.pt label:focus-within{background:#f4f8fc;box-shadow:none}
+.pt input,.pt b{border:0;border-left:1px solid #d6dbe2;background:transparent;border-radius:0;padding:4px 8px;font-size:13px;font-weight:700;color:#000;outline:0;min-width:0;white-space:normal}
+.ttl{display:block;text-align:center;margin:10px 0 6px;padding:5px 0;border:0;border-top:1.5px solid #111;border-bottom:1.5px solid #111;background:none;border-radius:0;font-size:13px;font-weight:800;letter-spacing:3px;color:#111}
+#rep{margin:0;width:100%}
+thead th{background:#fff;color:#111;border-top:0;border-bottom:1.5px solid #111;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:0}
+thead th:first-child,thead th:last-child{border-radius:0}
+tbody td{padding:3px 8px;border-bottom:1px solid #dfe3e8}
+td:nth-child(1){font-weight:600;color:#000}
+td:nth-child(3),td:nth-child(4){color:#333;font-size:12px}
+tr.sec td{border-top:12px solid #fff;background:#fff;background-clip:padding-box;border-bottom:1px solid #111;text-align:center;font-weight:800;font-size:13px;letter-spacing:.8px;color:#111;padding:3px 8px;text-transform:uppercase}
+tr.sub td{color:#111;font-weight:800;font-size:11.5px;font-style:normal;text-transform:none;border-bottom:1px solid #999;padding:6px 8px 1px}
+tr.cmt td{background:#fff;border-left:2px solid #555;border-bottom:0;font-size:11.5px;padding:2px 8px}
+input.res{font-size:13.5px;font-weight:600;color:#000;padding:1px 4px}
+.foot{margin-top:18px;padding-top:6px;border-top:1px solid #111;text-align:right;color:#111;font-weight:700;font-size:12px}
+
+/* ---------- documents ---------- */
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:18px}
+.tcard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:12px;border:1px solid var(--ln);background:#fff;font-size:14px;color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.tcard span{font-size:12px;color:var(--mut)}
+.tcard:hover{border-color:#f3c98f;background:#fff7ed;transform:translateY(-1px)}
+.dpaper{max-width:820px}
+.df{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:9px;border:1px solid #7d8998;background:#7d8998}
+.dfl{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;padding-left:8px;background:#fff;font-size:11px;font-weight:700;color:#222}
+.dfl.w{grid-column:span 2}
+.dfl input,.dfl textarea,.dfl select{border:0;border-left:1px solid #d6dbe2;border-radius:0;padding:5px 8px;font:inherit;font-size:13px;font-weight:600;color:#000;background:transparent;outline:0;min-width:0;width:100%;resize:none;overflow:hidden;-webkit-appearance:none;appearance:none}
+.dfl:focus-within{background:#f4f8fc}
+.dtb{margin-top:10px;border-collapse:collapse}
+.dtb th{border:1px solid #555;background:#f1f3f6;color:#111;font-size:11px;padding:4px 6px;text-align:left}
+.dtb td{border:1px solid #888;padding:0}
+.dtb td input{width:100%;border:0;padding:6px 6px;font-size:12.5px;background:transparent;outline:0}
+.dtb td input:focus{background:#fff7ed}
+.dtx{font-size:13px;line-height:1.7;margin:12px 0 0}
+.sig{display:flex;gap:34px;margin-top:54px}
+.sig div{flex:1;border-top:1px solid #111;text-align:center;font-size:11px;font-weight:700;padding-top:3px}
+
+@media screen and (max-width:1100px){.app{grid-template-columns:1fr}.side{position:static;max-height:none}#chips{grid-template-columns:repeat(4,1fr)}}
+@media print{
+ .app{display:block;padding:0}
+ .side{display:none!important}
+ .page{border:0;padding:0 0 60px}
+ .dpaper{padding:0}
+ input[type=date]::-webkit-calendar-picker-indicator{display:none}
+ .dfl select{background:none}
+}
+
+/* ===================== v7: ORIGINAL report format (screen = print) ===================== */
+.page{max-width:800px;margin:0 auto;padding:22px 26px;min-height:1000px;display:flex;flex-direction:column;background:#fff;border:0;border-radius:0;box-shadow:0 1px 6px #0004;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#111}
+.page::before{display:none}
+.page>*{margin-left:0;margin-right:0}
+.hdr{display:flex;align-items:center;gap:14px;margin:0 0 8px;padding:0 0 8px;border-bottom:2px solid #1565c0}
+.hdr img{max-width:200px;object-fit:contain}
+.hdr .tx{flex:1;text-align:center}
+#hname,.hn{font-size:22px;font-weight:700;color:#1565c0;text-transform:none;letter-spacing:0;line-height:normal}
+#haddr,.ha{font-size:12px;color:#111;white-space:pre-line;margin-top:2px;line-height:normal}
+.pt{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:0;padding:6px 8px;border:1px solid #333;background:#fff;border-radius:0;overflow:visible;font-size:13px}
+.pt label{display:flex;flex-direction:row;text-align:left;gap:6px;align-items:center;padding:0;background:none;border:0;border-radius:0;font-size:13px;font-weight:700;color:#111;white-space:nowrap;box-shadow:none}
+.pt label:nth-child(5):last-child{grid-column:auto}
+.pt label:focus-within{background:none;box-shadow:none}
+.pt input,.pt b{flex:1;border:0;border-bottom:1px dotted #999;border-radius:0;font:inherit;font-weight:400;padding:2px;background:transparent;color:#111;min-width:0;outline:0;white-space:normal}
+.pt input:focus{background:#fff8c4}
+.ttl{display:block;text-align:center;color:#1565c0;text-decoration:underline;font-size:16px;font-weight:700;letter-spacing:0;margin:14px 0 6px;padding:0;border:0;background:none;border-radius:0}
+#rep{width:100%;margin:0 0 auto;border-collapse:collapse;font-size:13px}
+#rep thead th{border:0;background:transparent;padding:0 6px;font-weight:400;font-size:13px;color:#111;text-align:left;border-radius:0}
+#rep thead th:first-child{padding-left:0}
+#rep tbody:not(.bl) td{border:1px solid #333;padding:3px 6px;font-size:13px;font-weight:400;color:#111;background:#fff;vertical-align:middle;text-align:left}
+#rep tbody:not(.bl) tr:not(.sec):not(.sub):not(.cmt):hover td{background:#fffbe6}
+#rep tbody:not(.bl) tr.sec td{border:0;text-align:center;font-weight:700;padding:12px 6px 3px;background:none;text-transform:none;letter-spacing:0;font-size:13px;color:#111}
+#rep tbody:not(.bl) tr.sub td{border-left:0;border-right:0;font-weight:700;padding:6px 4px 3px;background:#fff;font-style:normal;text-transform:none;color:#111}
+#rep tbody:not(.bl) tr.cmt td{font-size:12px;font-style:italic;background:#fafafa;color:#222;padding:4px 6px;border:1px solid #333}
+input.res{width:100%;border:0;font:inherit;font-weight:400;font-size:inherit;background:transparent;color:#111;padding:2px;outline:0}
+input.res:focus,.cin:focus{background:#fff8c4;box-shadow:none;border-radius:0}
+.foot{margin-top:40px;padding:12px 0 6px;border:0;border-bottom:2px solid #000;font-size:13px;line-height:1.35;font-weight:600;text-align:right;white-space:pre-line;color:#000}
+.foot:empty{display:none}
+#invPrint table{border-collapse:collapse;font-size:13px;width:100%}
+#invPrint th,#invPrint td{border:1px solid #333;padding:4px 8px;font-size:13px;background:#fff;color:#111;font-weight:400;text-align:left}
+#invPrint th{background:#f2f2f2;font-weight:700}
+#invPrint .itot{width:55%;margin-left:auto}
+#invPrint .itot td:last-child{text-align:right}
+@media print{
+ .page{padding:0 0 60px;box-shadow:none;min-height:0;display:block}
+ #rep tbody:not(.bl) tr.cmt td{background:#fff}
+ .foot{padding-top:8px}
+}
+
+.sb{overflow-y:auto}
+.sb::-webkit-scrollbar{width:6px}.sb::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:3px}
+.nv{width:100%}
+.nvh{font-size:11px;font-weight:700;color:#7d8696;margin:14px 8px 4px}
+#docNav{display:flex;flex-direction:column;gap:2px}
+.nv.sm{padding:7px 12px;font-size:12.5px}
+.nv.sm::before{width:6px;height:6px}
+.sbf{padding-top:10px;margin-top:14px}
+body[data-v=pat] .repOnly{display:none}
+body[data-v=pat] .modOnly{display:inline-block}
+.se select{width:100%;padding:8px 10px;border:1px solid #c6d2e0;border-radius:8px;background:#fff}
+
+body[data-v=dash] .repOnly{display:none}
+body[data-v=dash] .modOnly{display:inline-block}
+.dh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.dh h2{margin:0;font-size:24px;color:var(--navy)}
+.dh p{margin:3px 0 0;color:var(--mut);font-size:13px}
+.dq{display:flex;gap:8px;flex-wrap:wrap}
+.dq .tb{border-color:#d9dee6;background:#fff;color:#12304f}
+.dq .tb:hover{background:var(--soft);color:var(--p2)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:13px 14px 12px 18px;position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(18,48,79,.05)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,#d97706)}
+.kpi span{font-size:12px;color:var(--mut)}
+.kpi b{display:block;font-size:23px;color:var(--navy);margin:3px 0;white-space:nowrap}
+.kpi small{display:block;font-size:11.5px;color:var(--mut)}
+.dg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+.pn{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(18,48,79,.05)}
+.pn h3{margin:0 0 10px;font-size:14px;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.pn h3 span{font-size:13px;color:#067647}
+.pn .dt{border:0;border-radius:0}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px}
+.bars .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bars i{display:block;width:100%;max-width:36px;background:linear-gradient(180deg,#f59e0b,#ea580c);border-radius:6px 6px 0 0;min-height:2px}
+.bars em{font-style:normal;font-size:10.5px;color:var(--mut);margin-top:4px}
+.bars b{font-size:10.5px;color:var(--navy);margin-bottom:2px}
+.al{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;margin-bottom:6px;font-size:12.5px}
+.al.r{background:#fee4e2;color:#912018}.al.y{background:#fef0c7;color:#93370d}
+@media (max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dg{grid-template-columns:1fr}}
+
+.hero{border-radius:22px;padding:20px 22px 22px;margin-bottom:16px;color:#fff;background:radial-gradient(620px 240px at 92% -30%,rgba(245,158,11,.6),transparent 62%),radial-gradient(520px 260px at -5% 120%,rgba(59,130,246,.55),transparent 62%),linear-gradient(135deg,#171a21,#2a3150);box-shadow:0 16px 36px rgba(23,26,33,.35)}
+.hero .dh{margin-bottom:16px}
+.hero .dh h2{color:#fff;font-size:26px}
+.hero .dh p{color:#c9d1e0}
+.hero .dq .tb{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hero .dq .tb:hover{background:rgba(255,255,255,.26);color:#fff}
+.gk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.gt{text-align:left;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:18px;padding:15px 14px;background:linear-gradient(145deg,rgba(var(--rgb),.82),rgba(var(--rgb),.3));-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.55);transition:.15s}
+.gt:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7)}
+.gt span{display:block;font-size:12.5px;font-weight:600;opacity:.95}
+.gt b{display:block;font-size:27px;margin:5px 0 3px;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.25)}
+.gt small{display:block;font-size:11.5px;color:#fff;opacity:.92}
+@media (max-width:1200px){.gk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{.hero{background:#fff!important;color:#111;box-shadow:none;padding:0}.hero .dh h2,.hero .dh p{color:#111}.gt{background:#fff!important;color:#111;border:1px solid #888;box-shadow:none}.gt b{text-shadow:none}}
+
+.rb{margin:-8px 8px 10px;font-size:11px;font-weight:700;color:#f5b567}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(18px);background:#1c1f26;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:120}
+#toast.on{opacity:1;transform:translateX(-50%)}
+
+/* ===== v14: original pagination (header repeats on every page) ===== */
+.page{line-height:normal}
+#rep thead td{border:0;padding:0;background:none;font-weight:400;text-align:left;font-size:13px}
+.ppb{display:none}
+.bars .c{cursor:pointer;border-radius:8px;padding:0 2px}
+.bars .c:hover i{filter:brightness(1.12)}
+.bars .c.sel i{background:linear-gradient(180deg,#60a5fa,#2563eb)}
+.bars .c.sel em{color:#2563eb;font-weight:700}
+/* ===== discharge slip ===== */
+.slip{font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:normal;min-height:0}
+.shd{display:flex;align-items:center;gap:14px;padding-bottom:6px;border-bottom:2px solid #000}
+.shd img{max-width:200px;object-fit:contain}
+.sn{font:700 24px/1.15 "Times New Roman",Times,serif}
+.sa{font:700 12px "Times New Roman",Times,serif;margin-top:3px}
+.sbar{background:#d9d9d9;text-align:center;font-weight:700;font-size:19px;padding:6px 0;margin:14px 0 26px}
+.sr1{display:flex;gap:12px;margin-bottom:20px}
+.si{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap}
+.si input{flex:1;min-width:0;border:0;border-bottom:1px solid #000;font:inherit;font-weight:600;padding:0 2px;outline:0;background:transparent;border-radius:0}
+.si input:focus,textarea.rl:focus{background-color:#fff8c4}
+.sh{font-weight:700;text-decoration:underline;margin:18px 0 6px}
+textarea.rl{display:block;width:100%;border:0;outline:0;resize:none;overflow:hidden;padding:0;font:inherit;font-weight:600;line-height:28px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#333 27px,#333 28px);border-radius:0}
+.sbt{margin-top:70px}
+/* ===== diabetic diet sheet (Urdu, 2 pages) ===== */
+.diet{font-family:Arial,sans-serif;line-height:normal;min-height:0;padding:0!important}
+.dpg{display:flex;flex-direction:column;min-height:1040px;padding:22px 26px}
+.dpg+.dpg{border-top:2px dashed #bbb;margin-top:18px}
+.dhd{text-align:center}
+.dhd img{max-width:220px;object-fit:contain}
+.dnm{font:700 26px Arial,sans-serif;text-decoration:underline;margin:10px 0 14px;text-align:center}
+.ddoc{text-align:center;line-height:1.3}
+.ddoc div{outline:0}
+.ddoc .d1{font-size:14px}.ddoc .d2{font-size:30px;font-weight:700}.ddoc .d3{font-size:19px}
+.diet hr{border:0;border-top:1.5px solid #333;margin:14px 0}
+.dttl,.dtx2,.dex{font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu","Alvi Nastaleeq","Urdu Typesetting","Segoe UI",Tahoma,serif;direction:rtl;outline:0}
+.dttl{text-align:center;font-size:calc(var(--fs)*1.65);line-height:1.8}
+.dpt{display:flex;direction:rtl;gap:10px;margin-bottom:5px;align-items:flex-start}
+.dn{font:700 var(--fs) Arial,sans-serif;min-width:26px;text-align:right;padding-top:5px}
+.dtx2{flex:1;font-size:var(--fs);line-height:1.9;text-align:justify;white-space:pre-wrap}
+.dpp .dtx2{margin-right:36px}
+.dex{text-align:center;font-size:calc(var(--fs)*1.9);margin:14px 0 4px;line-height:1.7}
+.dtx2:focus,.dttl:focus,.dex:focus,.ddoc div:focus,.dfl1:focus{background:#fff8c4}
+.dfoot{margin-top:auto;border-top:1px solid #444;padding-top:6px;font:12px Arial,sans-serif;direction:ltr}
+.dfl1{outline:0}
+@media print{
+ #rep .pt{display:none!important}
+ #rep .ppb{display:grid!important;grid-template-columns:1fr 1fr;gap:4px 16px;padding:6px 8px;border:1px solid #333;font-size:13px}
+ .ppb div{display:flex;gap:6px;align-items:baseline;font-weight:700}
+ .ppb span.pval{font-weight:400;border-bottom:1px dotted #999;flex:1;min-height:16px}
+ #rep thead{display:table-header-group}
+ .dpg{min-height:268mm;padding:0;break-after:page;page-break-after:always}
+ .dpg:last-child{break-after:auto;page-break-after:auto}
+ .dpg+.dpg{border-top:0;margin-top:0}
+ .slip{min-height:0}
+}
+</style>
+</head>
+<body class="locked">
+<div id="lock"><div class="lk"><h3 id="lkT">Login</h3><input type="password" id="lkIn" placeholder="Enter your password" autocomplete="off"><div id="lkErr"></div><button class="btn pri" id="lkBtn" style="width:100%;margin:0">Login</button></div></div>
+
+<nav class="sb">
+ <div class="brand"><i>L</i><span>Lab Pro</span></div>
+ <div class="rb" id="rb"></div>
+ <button class="nv on adm" data-v="dash" onclick="go('dash')"><span>Dashboard</span></button>
+ <button class="nv" data-v="rep" onclick="go('rep')"><span>Lab reports</span></button>
+ <button class="nv adm" data-v="pat" onclick="go('pat')"><span>Patient file (MR no)</span></button>
+ <button class="nv adm" data-v="inv" onclick="go('inv')"><span>Inventory</span></button>
+ <button class="nv adm" data-v="acc" onclick="go('acc')"><span>Accounts</span></button>
+ <button class="nv adm" data-v="doc" onclick="go('doc')"><span>Saved documents</span></button>
+ <div class="nvh adm">New document</div>
+ <div id="docNav" class="adm"></div>
+ <div class="sbf"><button class="nv adm" onclick="openSaved()"><span>Saved reports</span></button><button class="nv adm" onclick="openSet()"><span>Settings</span></button><button class="nv" onclick="logoutNow()"><span>Log out</span></button></div>
+</nav>
+<div class="wrap">
+<header class="hd">
+ <h1 id="vt">Lab reports</h1>
+ <div class="search repOnly"><input id="cmd" list="keys" placeholder="Add a test: cbc, urea… then Enter" autocomplete="off"><datalist id="keys"></datalist></div>
+ <button class="tb repOnly" onclick="newReport()">New<kbd>F9</kbd></button>
+ <button class="tb repOnly adm" onclick="openInv()">Invoice<kbd>F8</kbd></button>
+ <button class="tb go repOnly" onclick="doPrint()">Print / PDF<kbd>F12</kbd></button>
+ <span style="flex:1" class="modOnly"></span>
+ <button class="tb go modOnly" onclick="printAny()">Print<kbd>F12</kbd></button>
+</header>
+<section class="view on" id="v-rep"><div class="app">
+<main>
+<div class="page">
+ <table id="rep"><thead class="rep-top"><tr><td colspan="4">
+  <div class="hdr"><img id="logo" alt="" style="display:none"><div class="tx"><div id="hname"></div><div id="haddr"></div></div></div>
+  <div class="pt">
+   <label>MR No: <input id="mr"></label><label>Date: <input id="dt"></label>
+   <label>Patient Name: <input id="pn"></label><label>Age / Gender: <input id="ag"></label>
+   <label>Ref. By Doctor: <input id="dr"></label>
+  </div>
+  <div class="ppb" id="ppb" aria-hidden="true"><div>MR No: <span class="pval" id="pmr"></span></div><div>Date: <span class="pval" id="pdt"></span></div><div>Patient Name: <span class="pval" id="ppn"></span></div><div>Age / Gender: <span class="pval" id="pag"></span></div><div>Ref. By Doctor: <span class="pval" id="pdr"></span></div></div>
+  <div class="ttl">DIAGNOSTIC TEST REPORT</div>
+ </td></tr><tr><th style="width:36%">Parameters</th><th style="width:22%">Result</th><th style="width:26%">Reference Range</th><th>Units</th></tr></thead></table>
+ <div class="foot" id="foot"></div>
+</div>
+<div class="inv page" id="invPrint"></div>
+</main>
+<aside class="side"><h4>Tests</h4><div id="chips"></div><div class="keys">F12 Print, F9 New, F8 Invoice. Type p or n in a result, then press Space.</div></aside>
+</div>
+</section>
+<section class="view" id="v-inv"></section>
+<section class="view" id="v-acc"></section>
+<section class="view" id="v-doc"></section>
+<section class="view" id="v-pat"></section>
+<section class="view" id="v-dash"></section>
+</div>
+<div class="modal" id="mSet"><div class="box"><div class="tabs" id="tabs"></div><div id="setBody"></div><p><button class="btn pri" onclick="closeSet()">Done</button><button class="btn red" onclick="resetAll()">Reset to defaults</button> <small>Changes save automatically.</small></p></div></div>
+<div class="modal" id="mInv"><div class="box" style="max-width:720px"><div id="invBody"></div></div></div>
+<div class="modal" id="mSaved"><div class="box"><div class="top"><h3 style="margin:0">Saved reports</h3><input id="srQ" placeholder="Search by MR no, name or date" oninput="renderSaved()"><button class="btn" style="margin:0" onclick="closeM('mSaved')">Close</button></div><div id="savedBody"></div></div></div>
+
+<div class="modal" id="mForm"><div class="box" style="max-width:520px"><h3 id="fT"></h3><div id="fB"></div><p><button class="btn pri" id="fOk">Save</button><button class="btn" onclick="closeM('mForm')">Cancel</button></p></div></div>
+
+<script>
+var ROLE=null,ACT=false,ACT_EXP=0;
+(function(){ /* 1) device activation (renews every 30 days)  2) login: admin / guest */
+ var HA="30ae310c514a6e6e7f4e0f33b47198a96134fe745d8e6128ede02505b6d8473e",HG="db3804d469a0aea6461e1b8db9ed2b09ad656ac992c0d6ed592dd360c4ce826b",HC="e2ac80c6304d0bf559c984771626536ba34b69922889bfec14d6afab2c3d146a",SK="lr_sess",AK="lr_act_v3",MS=30*24*60*60*1000,MODE="act";
+ function hx(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+ function tok(){return hx(["dev",navigator.userAgent||"",navigator.platform||"",(screen.width||0)+"x"+(screen.height||0),HC].join("|"))}
+ function checkAct(){return tok().then(function(t){var ok=false;try{var d=JSON.parse(localStorage.getItem(AK));if(d&&d.t===t&&Date.now()<d.exp){ok=true;ACT_EXP=d.exp}else if(d&&Date.now()>=d.exp)localStorage.removeItem(AK)}catch(e){}ACT=ok;return ok})}
+ function setRole(h){ROLE=h===HA?"admin":h===HG?"guest":null;return ROLE}
+ function show(){
+  MODE=!ACT?"act":!ROLE?"login":"";
+  document.body.classList.toggle("locked",!!MODE);
+  var t=document.getElementById("lkT"),i=document.getElementById("lkIn"),b=document.getElementById("lkBtn");
+  if(MODE==="act"){t.textContent="Activate this device";i.placeholder="Enter activation code";b.textContent="Activate"}
+  else{t.textContent="Login";i.placeholder="Enter your password";b.textContent="Login"}
+  if(!MODE||!ROLE){if(typeof afterLogin==="function")afterLogin()}
+  if(MODE)setTimeout(function(){i.focus()},50)}
+ function doLogin(){
+  var i=document.getElementById("lkIn"),e=document.getElementById("lkErr"),v=i.value.trim();
+  if(!window.crypto||!crypto.subtle){e.textContent="Please open this file in Chrome or Edge.";return}
+  if(MODE==="act"){
+   hx("labpro|act|"+v.toUpperCase()).then(function(h){
+    if(h===HC){tok().then(function(t){var ex=Date.now()+MS;try{localStorage.setItem(AK,JSON.stringify({t:t,exp:ex}))}catch(x){}ACT=true;ACT_EXP=ex;i.value="";e.textContent="";show()})}
+    else{e.textContent="Wrong activation code. Please try again.";i.select()}});return}
+  hx("labpro|"+v).then(function(h){if(setRole(h)){try{sessionStorage.setItem(SK,h)}catch(x){}i.value="";e.textContent="";show()}else{e.textContent="Wrong password. Please try again.";i.select()}})}
+ window.logoutNow=function(){try{sessionStorage.removeItem(SK)}catch(x){}ROLE=null;document.getElementById("lkIn").value="";show()};
+ document.addEventListener("DOMContentLoaded",function(){
+  document.getElementById("lkBtn").onclick=doLogin;document.getElementById("lkIn").onkeydown=function(e){if(e.key==="Enter")doLogin()};
+  var h=null;try{h=sessionStorage.getItem(SK)}catch(x){}if(h)setRole(h);
+  checkAct().then(show);
+  setInterval(function(){checkAct().then(function(a){if(!a&&MODE==="")show()})},60000)});
+})();
+
+const $=i=>document.getElementById(i),ld=k=>{try{return localStorage.getItem(k)}catch(e){return null}},st=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const clone=o=>JSON.parse(JSON.stringify(o)),esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+function h(t,a,c){const e=document.createElement(t);a=a||{};for(const k in a)k==="t"?e.textContent=a[k]:e.setAttribute(k,a[k]);[].concat(c||[]).forEach(x=>e.append(x));return e}
+const btn=(t,c,f)=>{const b=h("button",{t:t,class:c||"btn",type:"button"});b.onclick=f;return b};
+const inp=(v,ph,f,tag)=>{const i=h(tag||"input",{placeholder:ph||""});i.value=v==null?"":v;i.oninput=()=>f(i.value);return i};
+const R=(n,g,u,v)=>({n:n,g:g,u:u,v:v||""});
+const DEF={tests:[
+ {k:"cbc",h:"COMPLETE BLOOD COUNT",cmt:"",r:[R("Hemoglobin","M:14-18, F:11-16","g/dl"),R("Total Leukocyte Count (TLC / WBC)","4.0-11.0","x10\u2079/L"),R("Neutrophils","40-75","%"),R("Lymphocytes","20-35","%"),R("Mid (Eosinophil/Basophil)","02-10","%"),R("Platelet count","150-400","x10\u2079/L")]},
+ {k:"rbs",h:"BLOOD SUGAR RANDOM/FASTING",cmt:"",r:[R("Blood Sugar (R/F)","80-160 (Random) / 70-110 (Fasting)","mg/dl")]},
+ {k:"hba1c",h:"HbA1c",cmt:"",r:[R("HbA1c","Below 5.7 (Normal)","%")]},
+ {k:"urea",h:"BLOOD UREA",cmt:"",r:[R("Blood Urea","15-45","mg/dl")]},
+ {k:"creat",h:"SERUM CREATININE",cmt:"",r:[R("Serum Creatinine","0.6-1.4","mg/dl")]},
+ {k:"urine",h:"URINE ROUTINE EXAMINATION",cmt:"",r:[{sub:"Physical Examination"},R("Color","Pale yellow or transparent","","Pale Yellow"),R("Transparency","Clear","","Clear"),R("Ph","4.5 - 8.0 (Acidic/Neutral)","","Acidic"),{sub:"Chemical Examination"},R("Protein / Albumin","Nil / Negative","","Negative"),R("Glucose / Sugar","Nil / Negative","","Negative"),{sub:"Microscopic Examination"},R("Pus Cells/WBC","0 - 5 per high-power field",""),R("RBCs","0 - 2 per high-power field",""),R("Epithelial Cells","0 - 5 per high-power field",""),R("Mucus Thread","Nil or Rare",""),R("Bacteria","NIL",""),R("Calcium Oxalate","NIL",""),R("Amorphous Crystals","NIL","")]},
+ {k:"blank",h:"BLANK SPACE",cmt:"",isBlank:true,r:[]}],
+ shorts:[{k:"p",v:"Positive"},{k:"n",v:"Negative"},{k:"nil",v:"Nil"},{k:"nad",v:"NAD"},{k:"nr",v:"Normal"}],
+ hdr:{name:"Your Lab / Clinic Name",addr:"Address, Phone",foot:"",logo:"",lh:70},
+ opt:{keep:true},
+ inv:{cur:"Rs",title:"INVOICE",pre:"",next:1,note:"Thank you. Get well soon.",foot:""}};
+let S=clone(DEF),tab="tests",sel=0,SAVED=[],curId=null,INV={no:"",auto:true,items:[],disc:"",paid:""};
+const save=()=>{if(!st("lr2",JSON.stringify(S)))alert("Could not save: storage is full (the logo may be too large).")};
+const saveReports=()=>st("lr_saved_reports",JSON.stringify(SAVED));
+const openM=i=>$(i).classList.add("open"),closeM=i=>$(i).classList.remove("open"),isOpen=i=>$(i).classList.contains("open");
+
+/* ---------- report ---------- */
+function applyHdr(){const x=S.hdr,l=$("logo");$("hname").textContent=x.name;$("haddr").textContent=x.addr;$("foot").textContent=x.foot;
+ if(x.logo){l.src=x.logo;l.style.height=x.lh+"px";l.style.display="block"}else l.style.display="none"}
+function refresh(){const dl=$("keys"),ch=$("chips");dl.innerHTML="";ch.innerHTML="";
+ S.tests.forEach(t=>{dl.append(h("option",{value:t.k}));ch.append(btn(t.k.toUpperCase(),"chip",()=>addTest(t.k,{keepFocus:true})))})}
+const applyOpt=()=>document.body.classList.toggle("keep",!!(S.opt&&S.opt.keep));
+const tbl=()=>$("rep");
+function addBlank(p){
+ const b=h("tbody",{class:"bl","data-k":"blank"}),tr=h("tr"),ta=h("textarea",{class:"bl-area",rows:"2"}),x=h("button",{class:"x noprint",title:"Remove",type:"button",t:"\u2715"});
+ const td=h("td",{colspan:"4"},[x,ta]);tr.append(td);b.append(tr);
+ ta.value=p&&typeof p.cmt=="string"?p.cmt:"\n";
+ const fit=()=>{ta.style.height="auto";ta.style.height=Math.max(42,Math.max(2,ta.value.split("\n").length)*21,ta.scrollHeight)+"px"};
+ ta.oninput=fit;setTimeout(fit,0);x.onclick=()=>b.remove();tbl().append(b);
+ if(!p){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}
+}
+function addTest(k,p){
+ k=String(k||"").trim().toLowerCase();
+ const t=S.tests.find(x=>x.k===k);
+ if(!t){if(!p)alert("This code is not in the Test List: "+k);return}
+ if(k==="blank"||t.isBlank)return addBlank(p);
+ if(document.querySelector('tbody[data-k="'+k+'"]'))return;
+ const b=h("tbody",{"data-k":k}),sec=h("tr",{class:"sec"}),rows=[];
+ sec.innerHTML='<td colspan="4">\u2014 '+esc(t.h)+' \u2014<button class="x noprint" type="button" title="Remove">\u2715</button></td>';
+ b.append(sec);tbl().append(b);
+ let vi=0;
+ t.r.forEach(r=>{
+  if(r.sub!==undefined){const s=h("tr",{class:"sub"});s.innerHTML='<td colspan="4">'+esc(r.sub)+'</td>';b.append(s);return}
+  const tr=h("tr");tr.innerHTML='<td>'+esc(r.n)+'</td><td><input class="res" autocomplete="off"></td><td>'+esc(r.g)+'</td><td>'+esc(r.u)+'</td>';
+  const i=tr.querySelector("input");
+  if(p&&p.vals&&typeof p.vals[vi]=="string")i.value=p.vals[vi];else if(r.v)i.value=r.v;
+  vi++;b.append(tr);rows.push(tr)});
+ const ct=p&&typeof p.cmt=="string"?p.cmt:(t.cmt||""),ctr=h("tr",{class:"cmt"+(ct.trim()?"":" empty")});
+ ctr.innerHTML='<td colspan="4"><div class="cw"><b>Comment:</b><textarea class="cin" rows="1" placeholder="Write comment here…"></textarea></div></td>';
+ const ci=ctr.querySelector("textarea");ci.value=ct;
+ const fit=()=>{ci.style.height="auto";ci.style.height=Math.max(18,ci.scrollHeight)+"px"};
+ ci.oninput=()=>{ctr.classList.toggle("empty",!ci.value.trim());fit()};setTimeout(fit,0);
+ b.append(ctr);sec.querySelector("button").onclick=()=>b.remove();
+ const f=rows[0]&&rows[0].querySelector("input");if(f&&!p)f.focus();
+}
+function expand(i){const v=i.value.trim().toLowerCase(),m=v&&S.shorts.find(s=>s.k.trim().toLowerCase()===v);if(m){i.value=m.v;return true}return false}
+const resList=()=>[...document.querySelectorAll("input.res")];
+const focusFirstChip=()=>{const c=document.querySelector("#chips .chip");if(c){c.focus();c.scrollIntoView({block:"nearest"})}};
+document.addEventListener("keydown",e=>{
+ if(document.body.classList.contains("locked"))return;
+ const k=e.key,t=e.target,cl=t.classList||{contains:()=>false};
+ if(k==="F12"){e.preventDefault();(ROLE==="guest"&&VIEW!=="rep")?window.print():VIEW==="doc"&&CUR?printDoc():VIEW!=="rep"?window.print():(isOpen("mInv")?doInvPrint():doPrint());return}
+ if(k==="F8"){e.preventDefault();go("rep");openInv();return}
+ if(k==="F9"){e.preventDefault();go("rep");newReport();return}
+ if(k==="Escape"){["mForm","mInv","mSaved","mSet"].forEach(m=>{if(isOpen(m)){m==="mSet"?closeSet():m==="mInv"?closeInv():closeM(m)}});return}
+ if(cl.contains("bl-area")&&(k==="ArrowDown"||k==="ArrowUp")){
+  e.preventDefault();const a=resList(),down=k==="ArrowDown";
+  const c=a.filter(x=>!!(x.compareDocumentPosition(t)&(down?Node.DOCUMENT_POSITION_FOLLOWING:Node.DOCUMENT_POSITION_PRECEDING)));
+  const n=down?c[0]:c[c.length-1];if(n){n.focus();n.select()}else if(down)$("cmd").focus();return}
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&k.toLowerCase()==="b"&&cl.contains("res")){e.preventDefault();t.style.fontWeight=(t.style.fontWeight==="700"||t.style.fontWeight==="bold")?"":"700";return}
+ if(cl.contains("chip")){
+  const c=[...document.querySelectorAll("#chips .chip")],i=c.indexOf(t);
+  if(k==="ArrowDown"||k==="ArrowUp"){e.preventDefault();const n=k==="ArrowDown"?(c[i+1]||c[0]):(c[i-1]||c[c.length-1]);n.focus();n.scrollIntoView({block:"nearest"});return}
+  if(k==="Enter"){e.preventDefault();t.click();t.focus();return}}
+ if(t.closest&&t.closest(".pt")&&t.tagName==="INPUT"&&k==="Enter"){
+  e.preventDefault();const o=["mr","dt","pn","ag","dr"],p=o.indexOf(t.id);p<o.length-1?$(o[p+1]).focus():focusFirstChip();return}
+ if(t.id==="cmd"&&k==="Enter"){if(t.value.trim()){addTest(t.value);t.value=""}return}
+ if(cl.contains("res")&&[" ","Enter","Tab","ArrowDown","ArrowUp"].includes(k)){
+  const did=expand(t);if(k===" "&&did)e.preventDefault();
+  const a=resList(),i=a.indexOf(t);
+  if(k==="Enter"||k==="ArrowDown"){e.preventDefault();const n=a[i+1];if(n){n.focus();n.select()}else if(k==="Enter")$("cmd").focus()}
+  else if(k==="ArrowUp"){e.preventDefault();const p=a[i-1];if(p){p.focus();p.select()}}}
+});
+document.addEventListener("focusout",e=>{if(e.target.classList&&e.target.classList.contains("res"))expand(e.target)});
+
+/* ---------- save / print / new ---------- */
+function snapshot(){
+ const sections=[];
+ document.querySelectorAll("#rep tbody").forEach(tb=>{
+  const k=tb.getAttribute("data-k");if(!k)return;
+  if(k==="blank"){const a=tb.querySelector("textarea");sections.push({k:"blank",vals:[],cmt:a?a.value:"\n"});return}
+  const vals=[...tb.querySelectorAll("input.res")].map(i=>i.value),c=tb.querySelector(".cin");
+  sections.push({k:k,vals:vals,cmt:c?c.value:""})});
+ return{id:Date.now()+"_"+Math.random().toString(36).slice(2,7),savedAt:new Date().toLocaleString(),iso:today(),mr:$("mr").value.trim(),dt:$("dt").value.trim(),pn:$("pn").value.trim(),ag:$("ag").value.trim(),dr:$("dr").value.trim(),sections:sections,inv:invEmpty()?null:clone(INV)};
+}
+function autoSave(){
+ const s=snapshot();if(!s.mr&&!s.pn&&!s.sections.length&&!s.inv)return;upsertPt({mr:s.mr,pn:s.pn,ag:s.ag});
+ const prev=SAVED.slice();let ix=-1;
+ if(curId)SAVED.forEach((x,i)=>{if(x.id===curId&&x.mr===s.mr&&x.pn===s.pn)ix=i});
+ if(ix>-1){s.id=curId;s.ded=SAVED[ix].ded;s.iso=SAVED[ix].iso||s.iso;SAVED[ix]=s}else{SAVED.unshift(s);curId=s.id;if(SAVED.length>500)SAVED.length=500}
+ if(!saveReports()){SAVED=prev;alert("Warning: storage is full, the report could not be saved.")}
+}
+function doPrint(){
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ autoInvoice();autoSave();labUse();const old=document.title;document.title=(($("pn").value||"Report").trim()+"_"+($("mr").value||"").trim());
+ window.print();document.title=old;if(!invEmpty()&&ROLE!=="guest")setTimeout(openInv,150);
+}
+function setDate(){const d=new Date(),m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];let hr=d.getHours();const ap=hr>=12?"PM":"AM";hr=hr%12||12;
+ $("dt").value=d.getDate()+"-"+m[d.getMonth()]+"-"+String(d.getFullYear()).slice(2)+" "+hr+":"+("0"+d.getMinutes()).slice(-2)+" "+ap}
+function newReport(){
+ if(!confirm("Start a new report? Current data will be cleared."))return;
+ document.querySelectorAll("#rep tbody").forEach(x=>x.remove());["mr","pn","ag"].forEach(i=>$(i).value="");setDate();
+ INV={no:"",auto:true,items:[],disc:"",paid:""};curId=null;$("mr").focus();
+}
+
+/* ---------- saved reports ---------- */
+function openSaved(){openM("mSaved");renderSaved()}
+function renderSaved(){
+ const box=$("savedBody"),q=($("srQ").value||"").trim().toLowerCase();
+ const list=SAVED.filter(r=>!q||[r.mr,r.pn,r.dt].some(v=>(v||"").toLowerCase().indexOf(q)>-1));
+ if(!list.length){box.innerHTML='<p><small>No saved reports found. Reports are saved automatically when you print.</small></p>';return}
+ const tb=h("table",{class:"list"});tb.innerHTML="<thead><tr><th>Date</th><th>MR no</th><th>Patient</th><th>Age/sex</th><th>Tests</th><th>Bill</th><th></th></tr></thead>";
+ const body=h("tbody");
+ list.forEach(r=>{
+  const tr=h("tr"),tn=(r.sections||[]).map(s=>s.k.toUpperCase()).join(", ");
+  const bill=r.inv?esc((S.inv.cur||"Rs")+" "+fmt(calcInv(r.inv).net))+(r.inv.no?" (#"+esc(r.inv.no)+")":""):"-";
+  tr.innerHTML="<td>"+esc(r.dt||r.savedAt)+"</td><td>"+esc(r.mr)+"</td><td>"+esc(r.pn)+"</td><td>"+esc(r.ag)+"</td><td>"+esc(tn)+"</td><td>"+bill+"</td><td></td>";
+  tr.lastChild.append(btn("Load","btn pri",()=>loadReport(r.id)),btn("Delete","btn red",()=>{if(confirm("Delete this saved report?")){SAVED=SAVED.filter(x=>x.id!==r.id);saveReports();renderSaved()}}));
+  body.append(tr)});
+ tb.append(body);box.innerHTML="";box.append(tb);
+}
+function loadReport(id){
+ const r=SAVED.find(x=>x.id===id);if(!r||!confirm("Load report for "+(r.pn||"patient")+" ("+(r.mr||"no MR")+")? The current screen will be replaced."))return;
+ document.querySelectorAll("#rep tbody").forEach(x=>x.remove());
+ ["mr","dt","pn","ag","dr"].forEach(i=>$(i).value=r[i]||"");
+ (r.sections||[]).forEach(s=>addTest(s.k,{vals:s.vals||[],cmt:s.cmt||""}));
+ INV=r.inv?clone(r.inv):{no:"",auto:true,items:[],disc:"",paid:""};curId=r.id;closeM("mSaved");go("rep");
+}
+
+/* ---------- invoice ---------- */
+const num=s=>{const n=parseFloat(String(s==null?"":s).replace(/,/g,""));return isNaN(n)?0:n};
+const fmt=n=>(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
+function calcInv(v){
+ let total=0;(v.items||[]).forEach(i=>total+=num(i.p));
+ const ds=String(v.disc||"").trim();let d=0;if(ds)d=ds.slice(-1)==="%"?total*num(ds)/100:num(ds);
+ d=Math.max(0,Math.min(total,d));const net=total-d,hp=String(v.paid||"").trim()!=="",paid=num(v.paid);
+ return{total:total,disc:d,net:net,hasPaid:hp,paid:paid,bal:net-paid}}
+const invNo=()=>INV.auto?((S.inv.pre||"")+S.inv.next):INV.no;
+const invEmpty=()=>INV.items.every(i=>!String(i.n||"").trim()&&!String(i.p||"").trim());
+function fillInv(){INV.items=[];document.querySelectorAll("#rep tbody[data-k]").forEach(tb=>{const k=tb.getAttribute("data-k");if(k==="blank")return;const t=S.tests.find(x=>x.k===k);if(t)INV.items.push({n:t.h,p:t.p==null?"":String(t.p)})})}
+function totRows(c){const u=esc(S.inv.cur||"Rs")+" ";let r="<tr><td>Total</td><td>"+u+fmt(c.total)+"</td></tr>";
+ if(c.disc>0)r+="<tr><td>Discount</td><td>- "+u+fmt(c.disc)+"</td></tr>";
+ r+='<tr class="net"><td>Net payable</td><td>'+u+fmt(c.net)+"</td></tr>";
+ if(c.hasPaid)r+="<tr><td>Received</td><td>"+u+fmt(c.paid)+"</td></tr><tr><td>"+(c.bal<0?"Change to return":"Balance")+"</td><td>"+u+fmt(Math.abs(c.bal))+"</td></tr>";return r}
+function openInv(){if(ROLE==="guest")return toast(RO);if(invEmpty())fillInv();if(!INV.items.length)INV.items.push({n:"",p:""});openM("mInv");renderInv()}
+const closeInv=()=>{closeM("mInv");accFromInv();autoSave()};
+const updTot=()=>$("invTot").innerHTML='<table class="itot">'+totRows(calcInv(INV))+"</table>";
+const focusInvName=i=>{const a=$("invBody").querySelectorAll("input.inv-n");if(a[i]){a[i].focus();a[i].select()}};
+function renderInv(){
+ const box=$("invBody");box.innerHTML="";
+ box.append(h("h3",{t:"Invoice / bill"}),h("p",{t:"Patient: "+($("pn").value||"(not entered)")+"  |  MR no: "+($("mr").value||"-")+"  |  Date: "+$("dt").value,style:"margin:0 0 8px;font-size:13px;color:#5a6b80"}));
+ const f=h("div",{class:"fld",style:"max-width:240px"});f.append(h("label",{t:"Invoice no"}),inp(invNo(),"Invoice no",v=>{INV.auto=false;INV.no=v}));box.append(f);
+ const tb=h("table"),hd=h("tr");["#","Test / item","Amount",""].forEach(x=>hd.append(h("th",{t:x})));tb.append(hd);
+ INV.items.forEach((it,i)=>{
+  const ni=inp(it.n,"Test / item name",v=>it.n=v),pi=inp(it.p,"0",v=>{it.p=v;updTot()});
+  ni.className="inv-n";pi.style.textAlign="right";pi.setAttribute("inputmode","decimal");
+  ni.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();pi.focus();pi.select()}};
+  pi.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(i===INV.items.length-1){INV.items.push({n:"",p:""});renderInv()}focusInvName(i+1)}};
+  const tr=h("tr");
+  tr.append(h("td",{t:String(i+1),style:"width:36px;text-align:center"}),h("td",{},ni),h("td",{style:"width:130px"},pi),h("td",{style:"width:40px"},btn("\u2715","xb",()=>{INV.items.splice(i,1);if(!INV.items.length)INV.items.push({n:"",p:""});renderInv()})));
+  tb.append(tr)});
+ box.append(h("div",{class:"se"},tb),
+  btn("+ Add item","btn",()=>{INV.items.push({n:"",p:""});renderInv();focusInvName(INV.items.length-1)}),
+  btn("Reload tests from report","btn",()=>{if(confirm("Replace the item list with the tests on the report?")){fillInv();if(!INV.items.length)INV.items.push({n:"",p:""});renderInv()}}));
+ const a=h("div",{class:"fld",style:"flex:1;min-width:200px"}),b=h("div",{class:"fld",style:"flex:1;min-width:200px"});
+ a.append(h("label",{t:"Discount (amount, or % like 10%)"}),inp(INV.disc,"0",v=>{INV.disc=v;updTot()}));
+ b.append(h("label",{t:"Amount received (optional)"}),inp(INV.paid,"Leave blank if not needed",v=>{INV.paid=v;updTot()}));
+ box.append(h("div",{class:"two",style:"margin-top:8px"},[a,b]),h("div",{id:"invTot"}));updTot();
+ box.append(h("p",{},[btn("Print invoice (F12)","btn pri",doInvPrint),btn("Close","btn",closeInv),h("small",{t:" Test prices are set in Settings > Test list."})]));
+}
+function buildInvPrint(){
+ const x=S.hdr,c=calcInv(INV);let rows="",n=0;
+ INV.items.forEach(it=>{if(!String(it.n||"").trim()&&!String(it.p||"").trim())return;n++;
+  rows+='<tr><td style="width:40px;text-align:center">'+n+"</td><td>"+esc(it.n)+'</td><td style="text-align:right">'+(String(it.p||"").trim()?fmt(num(it.p)):"")+"</td></tr>"});
+ const logo=x.logo?'<img src="'+x.logo+'" alt="" style="height:'+x.lh+'px">':"";
+ $("invPrint").innerHTML='<div class="hdr">'+logo+'<div class="tx"><div id="hname">'+esc(x.name)+'</div><div id="haddr">'+esc(x.addr)+"</div></div></div>"
+  +'<div class="ttl">'+esc(S.inv.title||"INVOICE")+"</div>"
+  +'<div class="pt"><label>Invoice no <b>'+esc(INV.no)+"</b></label><label>Date <b>"+esc($("dt").value)+"</b></label><label>MR no <b>"+esc($("mr").value)+"</b></label><label>Patient <b>"+esc($("pn").value)+"</b></label><label>Age / gender <b>"+esc($("ag").value)+"</b></label><label>Referred by <b>"+esc($("dr").value)+"</b></label></div>"
+  +'<table style="margin-top:14px"><thead><tr><th style="width:40px">#</th><th>Test / item</th><th style="text-align:right">Amount ('+esc(S.inv.cur||"Rs")+")</th></tr></thead><tbody>"+rows+"</tbody></table>"
+  +'<table class="itot">'+totRows(c)+"</table>"
+  +(S.inv.note?'<p style="text-align:center;font-size:12px;margin-top:22px;white-space:pre-line">'+esc(S.inv.note)+"</p>":"")
+  +(S.inv.foot?'<div class="foot" style="position:static;margin-top:30px">'+esc(S.inv.foot)+"</div>":"");
+}
+function doInvPrint(){
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ if(invEmpty()){alert("Add at least one item to the invoice.");return}
+ if(INV.auto){const no=invNo();S.inv.next=(S.inv.next||1)+1;save();INV.auto=false;INV.no=no}
+ buildInvPrint();accFromInv();autoSave();const old=document.title;
+ document.title=(($("pn").value||"Invoice").trim()+"_Invoice_"+INV.no).replace(/[\/\\:*?"<>|]+/g,"-");
+ document.body.classList.add("pinv");window.print();document.body.classList.remove("pinv");document.title=old;renderInv();
+}
+window.addEventListener("afterprint",()=>document.body.classList.remove("pinv"));
+
+/* ---------- settings ---------- */
+function openSet(){openM("mSet");renderSet()}
+function closeSet(){closeM("mSet");refresh();applyHdr()}
+function resetAll(){if(confirm("Tests, shortcuts, header and invoice settings will be reset to defaults. Continue?")){S=clone(DEF);applyOpt();sel=0;save();renderSet();refresh();applyHdr()}}
+const TABS=[["tests","Test list"],["shorts","Shortcuts"],["hdr","Header"],["opts","Print options"],["inv","Invoice"],["backup","Backup"]];
+function renderSet(){
+ const tb=$("tabs");tb.innerHTML="";
+ TABS.forEach(t=>tb.append(btn(t[1],t[0]===tab?"on":"",()=>{tab=t[0];renderSet()})));
+ const box=$("setBody");box.innerHTML="";
+ ({tests:renderTests,shorts:renderShorts,hdr:renderHdr,opts:renderOpts,inv:renderInvSet,backup:renderBackup})[tab](box);
+}
+function moveTest(a,b){if(b<0||b>=S.tests.length)return;S.tests.splice(b,0,S.tests.splice(a,1)[0]);sel=b;save();refresh();renderSet()}
+function stkSel(t){const s2=h("select");s2.append(h("option",{value:"",t:"None"}));STOCK.forEach(i=>s2.append(h("option",{value:i.id,t:i.n})));s2.value=t.stk||"";s2.onchange=()=>{t.stk=s2.value;save()};return s2}
+function renderTests(box){
+ if(sel>=S.tests.length)sel=S.tests.length-1;
+ const sl=h("div",{class:"sl"}),se=h("div",{class:"se"});
+ S.tests.forEach((t,i)=>{
+  const up=btn("\u2191","mv",()=>moveTest(i,i-1)),dn=btn("\u2193","mv",()=>moveTest(i,i+1));
+  if(i===0)up.disabled=true;if(i===S.tests.length-1)dn.disabled=true;
+  sl.append(h("div",{class:"sr"},[btn(t.k.toUpperCase()+" \u2013 "+t.h+(t.cmt&&t.cmt.trim()?" \u270E":""),i===sel?"on":"",()=>{sel=i;renderSet()}),up,dn]))});
+ sl.append(btn("+ New test","btn pri",()=>{S.tests.push({k:"new"+(S.tests.length+1),h:"NEW TEST",cmt:"",r:[R("","","","")]});sel=S.tests.length-1;save();refresh();renderSet()}));
+ const t=S.tests[sel];
+ if(t){
+  se.append(h("label",{t:"Code (type this in the top box, e.g. hba1c)"}),inp(t.k,"code",v=>{t.k=v.trim().toLowerCase().replace(/\s+/g,"");save();refresh()}),
+   h("label",{t:"Heading shown on report"}),inp(t.h,"HEADING",v=>{t.h=v;save()}),
+   h("label",{t:"Price on invoice ("+(S.inv.cur||"Rs")+")"}),inp(t.p==null?"":t.p,"e.g. 500",v=>{t.p=v;save()}),h("label",{t:"Stock item used by this test (reduces automatically on print)"}),stkSel(t),h("label",{t:"Quantity used per test"}),inp(t.use==null?"":t.use,"1",v=>{t.use=v;save()}),
+   h("label",{t:"Comment under this test (optional)"}),inp(t.cmt||"","e.g. Performed on fully automated analyzer",v=>{t.cmt=v;save()},"textarea"),
+   h("label",{t:"Parameters"}));
+  const tb=h("table"),hd=h("tr");["Parameter","Default result","Normal range","Unit",""].forEach(x=>hd.append(h("th",{t:x})));tb.append(hd);
+  t.r.forEach((r,i)=>{
+   const tr=h("tr");
+   if(r.sub!==undefined){const td=h("td",{colspan:"4",style:"background:#eef5fc"}),si=inp(r.sub,"Subheading",v=>{r.sub=v;save()});si.style.fontWeight="700";td.append(si);tr.append(td)}
+   else[["n","Parameter"],["v","Default result"],["g","Normal range"],["u","Unit"]].forEach(f=>tr.append(h("td",{},inp(r[f[0]]||"",f[1],v=>{r[f[0]]=v;save()}))));
+   tr.append(h("td",{},btn("\u2715","xb",()=>{t.r.splice(i,1);save();renderSet()})));tb.append(tr)});
+  se.append(tb,btn("+ Row","btn",()=>{t.r.push(R("","","",""));save();renderSet()}),btn("+ Subheading","btn",()=>{t.r.push({sub:"Subheading"});save();renderSet()}),
+   btn("Delete this test","btn red",()=>{if(confirm("Delete "+t.h+"?")){S.tests.splice(sel,1);sel=0;save();refresh();renderSet()}}));
+ }else se.append(h("p",{t:"No tests yet. Press + New test."}));
+ box.append(h("div",{class:"two"},[sl,se]));
+}
+function renderShorts(box){
+ box.append(h("small",{t:"Type a code in a result box, then press Space or Enter to expand it to the full text."}));
+ const tb=h("table");
+ S.shorts.forEach((s,i)=>tb.append(h("tr",{},[h("td",{},inp(s.k,"code",v=>{s.k=v;save()})),h("td",{},inp(s.v,"full text",v=>{s.v=v;save()})),h("td",{},btn("\u2715","xb",()=>{S.shorts.splice(i,1);save();renderSet()}))])));
+ box.append(h("div",{class:"se"},tb),btn("+ New shortcut","btn",()=>{S.shorts.push({k:"",v:""});save();renderSet()}));
+}
+function renderHdr(box){
+ const x=S.hdr,f=h("div",{class:"fld"}),pz=h("div",{class:"pz",tabindex:"0",t:"Click here, then press Ctrl+V to paste a picture"}),fi=h("input",{type:"file",accept:"image/*"});
+ pz.onclick=()=>pz.focus();fi.onchange=()=>{if(fi.files[0])readImg(fi.files[0])};
+ f.append(h("label",{t:"Logo / picture"}),pz,fi);
+ if(x.logo)f.append(h("div",{},h("img",{src:x.logo,style:"max-height:80px;margin-top:6px"})),btn("Remove logo","btn red",()=>{x.logo="";save();applyHdr();renderSet()}));
+ f.append(h("label",{t:"Logo height (px)"}),inp(x.lh,"70",v=>{x.lh=Math.max(20,Math.min(200,+v||70));save();applyHdr()}),
+  h("label",{t:"Name (lab / clinic)"}),inp(x.name,"Name",v=>{x.name=v;save();applyHdr()}),
+  h("label",{t:"Address, phone (multiple lines allowed)"}),inp(x.addr,"Address",v=>{x.addr=v;save();applyHdr()},"textarea"),
+  h("label",{t:"Footer / signature text (optional)"}),inp(x.foot,"Footer",v=>{x.foot=v;save();applyHdr()},"textarea"));
+ box.append(f);
+}
+function renderOpts(box){
+ const c=h("input",{type:"checkbox",style:"width:auto;margin-top:3px"});c.checked=!!S.opt.keep;c.onchange=()=>{S.opt.keep=c.checked;save();applyOpt()};
+ box.append(h("div",{class:"fld"},h("label",{style:"display:flex;gap:8px;font-size:14px;font-weight:400"},[c,h("span",{t:"Keep each test together on one page (if a test does not fit, move the whole test to the next page)"})])));
+}
+function renderInvSet(box){
+ const f=h("div",{class:"fld"}),v=S.inv;
+ f.append(h("p",{t:"Logo, name and address on the invoice come from the Header tab. Test prices are set in the Test list tab."}),
+  h("label",{t:"Currency"}),inp(v.cur,"Rs",x=>{v.cur=x;save()}),
+  h("label",{t:"Invoice heading"}),inp(v.title,"INVOICE",x=>{v.title=x;save()}),
+  h("label",{t:"Invoice number prefix (optional, e.g. INV-)"}),inp(v.pre,"",x=>{v.pre=x;save()}),
+  h("label",{t:"Next invoice number"}),inp(v.next,"1",x=>{v.next=Math.max(1,parseInt(x,10)||1);save()}),
+  h("label",{t:"Note at the bottom of the invoice"}),inp(v.note,"Thank you. Get well soon.",x=>{v.note=x;save()},"textarea"),
+  h("label",{t:"Invoice footer / signature (blank for none; the report footer is not used on invoices)"}),inp(v.foot,"e.g. Administrator",x=>{v.foot=x;save()},"textarea"));
+ box.append(f);
+}
+function readImg(file){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,500/im.width,300/im.height),c=document.createElement("canvas");
+ c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.hdr.logo=c.toDataURL("image/png");save();applyHdr();renderSet()};im.src=r.result};r.readAsDataURL(file)}
+document.addEventListener("paste",e=>{if(!isOpen("mSet")||tab!=="hdr")return;const it=(e.clipboardData||{}).items||[];for(let i=0;i<it.length;i++)if(it[i].type.indexOf("image")===0){e.preventDefault();readImg(it[i].getAsFile());return}});
+function renderBackup(box){
+ const w=h("div",{class:"fld"}),fi=h("input",{type:"file",accept:".json,application/json"});
+ fi.onchange=()=>{if(fi.files[0])restoreBackup(fi.files[0])};
+ w.append(h("p",{t:"Download a backup file before reinstalling Windows. Afterwards, open this file and use Restore to bring back your tests, shortcuts, header/logo and saved reports."}),btn("Download backup file","btn pri",downloadBackup),h("label",{t:"Restore backup file (.json)"}),fi);box.append(w);
+}
+function downloadBackup(){
+ const p={app:"LabReportBackup_v1",exportedAt:new Date().toISOString(),settings:S,savedReports:SAVED,stock:STOCK,accounts:ACC,docs:DOCS,pts:PTS,moves:MOVES,defaultDoctor:ld("lr_doc")||""};
+ const u=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:"application/json"})),a=document.createElement("a"),d=new Date();
+ a.href=u;a.download="Lab_Report_Backup_"+d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+".json";
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function restoreBackup(file){
+ const r=new FileReader();r.onload=()=>{try{
+  const o=JSON.parse(r.result),n=o.settings||o;
+  if(!n||!Array.isArray(n.tests)||!Array.isArray(n.shorts)||!n.hdr){alert("Invalid backup file.");return}
+  S=n;if(!S.opt)S.opt={keep:true};S.inv=Object.assign(clone(DEF.inv),S.inv||{});S.tests.forEach(t=>{if(typeof t.cmt!=="string")t.cmt=""});
+  if(Array.isArray(o.savedReports)){SAVED=o.savedReports;saveReports()}if(Array.isArray(o.stock)){STOCK=o.stock;sv("lr_stock",STOCK)}if(Array.isArray(o.accounts)){ACC=o.accounts;sv("lr_acc",ACC)}if(Array.isArray(o.docs)){DOCS=o.docs;sv("lr_docs",DOCS)}if(Array.isArray(o.moves)){MOVES=o.moves;sv("lr_moves",MOVES)}if(o.pts&&!Array.isArray(o.pts)){PTS=o.pts;sv("lr_pts",PTS)}
+  if(o.defaultDoctor){st("lr_doc",o.defaultDoctor);$("dr").value=o.defaultDoctor}
+  save();applyOpt();refresh();applyHdr();renderSet();alert("Backup restored successfully!");
+ }catch(e){alert("Could not read backup file: "+e.message)}};r.readAsText(file);
+}
+
+/* ---------- start ---------- */
+(function(){
+ const s=ld("lr2");if(s){try{const o=JSON.parse(s);if(o.tests&&o.shorts&&o.hdr)S=o}catch(e){}}
+ if(!S.opt)S.opt={keep:true};
+ if(!S.tests.some(t=>t.k==="blank"))S.tests.push({k:"blank",h:"BLANK SPACE",cmt:"",isBlank:true,r:[]});
+ S.inv=Object.assign(clone(DEF.inv),S.inv||{});
+ const dU=DEF.tests.find(x=>x.k==="urine");
+ S.tests.forEach(t=>{if(typeof t.cmt!=="string")t.cmt="";
+  if(t.k==="urine"&&dU){
+   if(t.r.length===4&&t.r[0].n==="Colour"&&t.r[3].n==="Epithelial Cells"){t.h=dU.h;t.r=clone(dU.r);save()}
+   else t.r.forEach(it=>{if(it.sub===undefined&&!it.v){const m=dU.r.find(d=>d.n===it.n);if(m&&m.v)it.v=m.v}})}});
+ const sr=ld("lr_saved_reports");if(sr){try{const a=JSON.parse(sr);if(Array.isArray(a))SAVED=a}catch(e){}}
+ refresh();applyHdr();applyOpt();setDate();
+ const d=ld("lr_doc");if(d)$("dr").value=d;
+ $("dr").addEventListener("change",function(){st("lr_doc",this.value)});
+})();
+
+/* ================= modules: navigation, inventory, accounts ================= */
+let VIEW="rep",STOCK=[],ACC=[],SQ="",AP="month";
+const LS=k=>{try{return JSON.parse(ld(k))||[]}catch(e){return[]}},sv=(k,v)=>st(k,JSON.stringify(v));
+const dmy=x=>x?x.split("-").reverse().join("-"):"",U=()=>esc(S.inv.cur||"Rs");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
+function go(v){VIEW=v;document.body.setAttribute("data-v",v);
+ document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+ document.querySelectorAll(".nv[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ $("vt").textContent={rep:"Lab reports",inv:"Inventory",acc:"Accounts",doc:"Hospital documents",pat:"Patient file",dash:"Dashboard"}[v];
+ if(v==="inv")renderStock();if(v==="acc")renderAcc();if(v==="doc")renderDocs();if(v==="pat")renderPat();if(v==="dash")renderDash();document.querySelectorAll(".nv[data-d]").forEach(b=>b.classList.remove("on"))}
+function form(title,fields,vals,ok){
+ const b=$("fB");b.innerHTML="";const els={};
+ fields.forEach(f=>{const d=h("div",{class:"fld"});d.append(h("label",{t:f[1]}));let i;
+  if(f[2]==="select"){i=h("select");f[3].forEach(o=>i.append(h("option",{value:o,t:o})))}else i=h("input",{type:f[2]||"text"});
+  i.value=vals[f[0]]==null?"":vals[f[0]];els[f[0]]=i;d.append(i);b.append(d)});
+ $("fT").textContent=title;
+ $("fOk").onclick=()=>{const o={};for(const k in els)o[k]=els[k].value;if(ok(o)!==false)closeM("mForm")};
+ b.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("fOk").click()}};
+ openM("mForm");const f0=b.querySelector("input");if(f0)f0.focus()}
+
+/* ---- inventory ---- */
+let MOVES=[],INVT="stock",MQ="";
+const SF=[["n","Item name"],["cat","Category"],["qty","Opening quantity","number"],["unit","Unit (box, strip, vial, test...)"],["cost","Cost price (per unit)","number"],["price","Sale price","number"],["min","Low-stock alert at","number"],["exp","Expiry date","date"]];
+function mv(o){
+ const m={id:Date.now()+Math.random().toString(36).slice(2,5),d:o.d||today(),item:o.item.id,name:o.item.n,type:o.type,qty:o.qty,cost:o.cost||0,note:o.note||"",bal:num(o.item.qty)};
+ MOVES.unshift(m);sv("lr_moves",MOVES);return m}
+function editItem(id){
+ const it=STOCK.find(x=>x.id===id)||{};
+ form(id?"Edit item":"Add item",SF,it,o=>{
+  if(!o.n.trim()){alert("Please enter the item name.");return false}
+  if(id)Object.assign(it,o);
+  else{const n=Object.assign({id:Date.now()+""},o);STOCK.push(n);if(num(n.qty)>0)mv({item:n,type:"Opening",qty:num(n.qty),cost:num(n.cost),note:"Opening stock"})}
+  sv("lr_stock",STOCK);renderStock()})}
+function stockIn(id){
+ const it=STOCK.find(x=>x.id===id);if(!it)return;
+ form("Purchase / stock in: "+it.n,[["d","Purchase date","date"],["qty","Quantity received","number"],["cost","Unit cost","number"],["sup","Supplier"],["bill","Bill / invoice no"],["acc","Add to Accounts as expense","select",["Yes","No"]],["mode","Payment mode","select",["Cash","Bank","Easypaisa / JazzCash","Card"]]],{d:today(),cost:it.cost,acc:"Yes",mode:"Cash"},o=>{
+  const q=num(o.qty);if(!q){alert("Please enter the quantity.");return false}
+  const c=num(o.cost);it.qty=num(it.qty)+q;if(c)it.cost=c;sv("lr_stock",STOCK);
+  const m=mv({item:it,d:o.d||today(),type:"Purchase",qty:q,cost:c,note:[o.sup,o.bill?"Bill "+o.bill:""].filter(Boolean).join(" - ")});
+  if(o.acc==="Yes"&&c*q>0)addAcc({d:o.d||today(),type:"Expense",cat:"Stock purchase",desc:it.n+" x "+q+(o.sup?" - "+o.sup:""),amt:c*q,mode:o.mode,ref:"mv"+m.id});
+  renderStock()})}
+function stockOut(id){
+ const it=STOCK.find(x=>x.id===id);if(!it)return;
+ form("Issue / use stock: "+it.n,[["d","Date","date"],["qty","Quantity issued","number"],["note","Reason / note"]],{d:today()},o=>{
+  const q=num(o.qty);if(!q){alert("Please enter the quantity.");return false}
+  if(q>num(it.qty)&&!confirm("Only "+it.qty+" in stock. Continue anyway?"))return false;
+  it.qty=Math.max(0,num(it.qty)-q);sv("lr_stock",STOCK);mv({item:it,d:o.d||today(),type:"Issued",qty:q,note:o.note});renderStock()})}
+function hist(id){const it=STOCK.find(x=>x.id===id);if(!it)return;MQ=it.n;INVT="moves";renderStock()}
+function delItem(id){if(confirm("Delete this item? Its movement history stays."))
+ {STOCK=STOCK.filter(x=>x.id!==id);sv("lr_stock",STOCK);renderStock()}}
+/* lab report print -> uses the linked stock item once per test of each report */
+function labUse(){
+ const r=SAVED.find(x=>x.id===curId);if(!r)return;
+ const ded=r.ded||[],low=[];
+ (r.sections||[]).forEach(sx=>{
+  const t=S.tests.find(x=>x.k===sx.k);if(!t||!t.stk||ded.indexOf(sx.k)>-1)return;
+  const it=STOCK.find(i=>i.id===t.stk);if(!it)return;
+  const q=num(t.use)||1;it.qty=Math.max(0,num(it.qty)-q);ded.push(sx.k);
+  mv({item:it,type:"Used",qty:q,note:"Lab "+t.h+" - "+(r.pn||"")+(r.mr?" ("+r.mr+")":"")});
+  if(isLow(it))low.push(it.n+": "+it.qty+" "+(it.unit||"")+" left")});
+ r.ded=ded;saveReports();sv("lr_stock",STOCK);
+ if(low.length)setTimeout(()=>alert("Low stock:\n"+low.join("\n")),700)}
+function renderStock(f){
+ const now=Date.now(),q=SQ.toLowerCase(),mq=MQ.toLowerCase(),soonT=now+30*864e5;
+ const low=STOCK.filter(isLow).length,soon=STOCK.filter(i=>i.exp&&+new Date(i.exp)<soonT).length;
+ const val=STOCK.reduce((a,i)=>a+num(i.qty)*num(i.cost),0);
+ const cards=[["Total items",STOCK.length,""],["Stock value ("+U()+")",fmt(val),""],["Low stock",low,low?"r":""],["Expired / expiring in 30 days",soon,soon?"r":""]];
+ const tabs='<div class="tbar noprint"><button class="tb'+(INVT==="stock"?" go":"")+'" onclick="INVT=\'stock\';renderStock()">Stock</button><button class="tb'+(INVT==="moves"?" go":"")+'" onclick="INVT=\'moves\';renderStock()">Stock movement history</button></div>';
+ let body="";
+ if(INVT==="stock"){
+  const rows=STOCK.filter(i=>!q||((i.n||"")+" "+(i.cat||"")).toLowerCase().indexOf(q)>-1);let tr="";
+  rows.forEach(i=>{
+   const lq=isLow(i),ex=i.exp?+new Date(i.exp):0;
+   const eb=!ex?"":ex<now?'<span class="bd r">Expired '+dmy(i.exp)+"</span>":ex<soonT?'<span class="bd y">'+dmy(i.exp)+"</span>":dmy(i.exp);
+   tr+="<tr><td>"+esc(i.n)+"</td><td>"+esc(i.cat)+'</td><td><span class="bd '+(lq?"r":"g")+'">'+esc(i.qty)+" "+esc(i.unit)+"</span></td><td class=r>"+fmt(num(i.cost))+"</td><td class=r>"+fmt(num(i.price))+"</td><td class=r>"+fmt(num(i.qty)*num(i.cost))+"</td><td>"+eb+'</td><td class="noprint" style="white-space:nowrap"><button class="mb" onclick="stockIn(\''+i.id+'\')">+ Purchase</button><button class="mb" onclick="stockOut(\''+i.id+'\')">- Issue</button><button class="mb" onclick="hist(\''+i.id+'\')">History</button><button class="mb" onclick="editItem(\''+i.id+'\')">Edit</button><button class="mb d" onclick="delItem(\''+i.id+'\')">&#10005;</button></td></tr>'});
+  if(!tr)tr='<tr><td colspan="8" style="text-align:center;color:#667085;padding:26px">No items yet. Press "+ Add item" to start your stock list.</td></tr>';
+  body='<div class="tbar noprint"><input id="sq" placeholder="Search item or category" value="'+esc(SQ)+'" oninput="SQ=this.value;renderStock(1)"><button class="tb go" onclick="editItem()">+ Add item</button><button class="tb" onclick="linkTests()">Link all lab tests to stock</button></div><table class="dt"><thead><tr><th>Item</th><th>Category</th><th>Stock</th><th>Cost</th><th>Sale price</th><th>Value</th><th>Expiry</th><th class="noprint"></th></tr></thead><tbody>'+tr+"</tbody></table>";
+ }else{
+  const rows=MOVES.filter(m=>!mq||(m.name+" "+m.note+" "+m.type).toLowerCase().indexOf(mq)>-1);let tr="";
+  rows.forEach(m=>{const inn=m.type==="Purchase"||m.type==="Opening";
+   tr+="<tr><td>"+dmy(m.d)+"</td><td>"+esc(m.name)+'</td><td><span class="bd '+(inn?"g":m.type==="Used"?"y":"r")+'">'+esc(m.type)+'</span></td><td class=r style="font-weight:700;color:'+(inn?"#067647":"#b42318")+'">'+(inn?"+ ":"- ")+m.qty+"</td><td class=r>"+m.bal+"</td><td class=r>"+(m.cost?fmt(m.cost):"")+"</td><td>"+esc(m.note)+"</td></tr>"});
+  if(!tr)tr='<tr><td colspan="7" style="text-align:center;color:#667085;padding:26px">No stock movements yet. Purchases, issues and lab usage appear here with their dates.</td></tr>';
+  body='<div class="tbar noprint"><input id="mq" placeholder="Search item, type or note" value="'+esc(MQ)+'" oninput="MQ=this.value;renderStock(2)"></div><table class="dt"><thead><tr><th>Date</th><th>Item</th><th>Type</th><th style="text-align:right">Qty</th><th style="text-align:right">Balance</th><th style="text-align:right">Unit cost</th><th>Details</th></tr></thead><tbody>'+tr+"</tbody></table>";
+ }
+ $("v-inv").innerHTML='<div class="mod"><div class="ph">'+esc(S.hdr.name)+" - Inventory ("+dmy(today())+')</div><div class="stats">'+cards.map(c=>'<div class="stat '+c[2]+'"><b>'+c[1]+"</b><span>"+c[0]+"</span></div>").join("")+"</div>"+tabs+body+"</div>";
+ if(f){const e=$(f===2?"mq":"sq");if(e){e.focus();e.setSelectionRange(99,99)}}}
+
+/* ---- accounts ---- */
+const AF=[["d","Date","date"],["type","Type","select",["Income","Expense"]],["cat","Category (Lab tests, Rent, Salary...)"],["desc","Description"],["amt","Amount","number"],["mode","Payment mode","select",["Cash","Bank","Easypaisa / JazzCash","Card"]]];
+function addAcc(o){
+ if(o.ref&&ACC.some(x=>x.ref===o.ref))return;
+ ACC.unshift(Object.assign({id:Date.now()+Math.random().toString(36).slice(2,5),d:today(),mode:"Cash"},o));sv("lr_acc",ACC)}
+
+function editAcc(type,id){
+ const it=ACC.find(x=>x.id===id)||{d:today(),type:type||"Income",mode:"Cash",cat:type==="Expense"?"":"Lab tests"};
+ form(id?"Edit entry":(it.type==="Expense"?"New expense":"New income"),AF,it,o=>{
+  if(!num(o.amt)){alert("Please enter the amount.");return false}
+  if(id)Object.assign(it,o);else ACC.unshift(Object.assign({id:Date.now()+""},o));
+  sv("lr_acc",ACC);renderAcc()})}
+function delAcc(id){if(confirm("Delete this entry?")){ACC=ACC.filter(x=>x.id!==id);sv("lr_acc",ACC);renderAcc()}}
+function renderAcc(){
+ const t=today(),ok=d=>AP==="all"||(AP==="today"?d===t:(d||"").slice(0,7)===t.slice(0,7));
+ const rows=ACC.filter(x=>ok(x.d)).sort((a,b)=>(b.d||"").localeCompare(a.d||""));
+ let inc=0,exp=0;rows.forEach(x=>{x.type==="Income"?inc+=num(x.amt):exp+=num(x.amt)});
+ const net=inc-exp,u=U();let tr="";
+ rows.forEach(x=>{const I=x.type==="Income";
+  tr+="<tr><td>"+dmy(x.d)+'</td><td><span class="bd '+(I?"g":"r")+'">'+x.type+"</span></td><td>"+esc(x.cat)+"</td><td>"+esc(x.desc)+"</td><td>"+esc(x.mode)+'</td><td class=r style="font-weight:700;color:'+(I?"#067647":"#b42318")+'">'+(I?"+ ":"- ")+fmt(num(x.amt))+'</td><td class="noprint" style="white-space:nowrap"><button class="mb" onclick="editAcc(\'\',\''+x.id+'\')">Edit</button><button class="mb d" onclick="delAcc(\''+x.id+'\')">&#10005;</button></td></tr>'});
+ if(!tr)tr='<tr><td colspan="7" style="text-align:center;color:#667085;padding:26px">No entries for this period. Invoices you print are added here automatically as income.</td></tr>';
+ const lab={today:"Today",month:"This month",all:"All time"}[AP];
+ $("v-acc").innerHTML='<div class="mod"><div class="ph">'+esc(S.hdr.name)+" - Accounts ("+lab+')</div><div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat g"><b>'+u+" "+fmt(inc)+"</b><span>Income</span></div><div class=\"stat r\"><b>"+u+" "+fmt(exp)+"</b><span>Expenses</span></div><div class=\"stat "+(net<0?"r":"g")+'"><b>'+u+" "+fmt(net)+"</b><span>"+(net<0?"Loss":"Net profit")+'</span></div></div><div class="tbar noprint"><select onchange="AP=this.value;renderAcc()"><option value="today"'+(AP==="today"?" selected":"")+'>Today</option><option value="month"'+(AP==="month"?" selected":"")+'>This month</option><option value="all"'+(AP==="all"?" selected":"")+'>All time</option></select><button class="tb go" onclick="editAcc(\'Income\')">+ Income</button><button class="tb" onclick="editAcc(\'Expense\')">+ Expense</button></div><table class="dt"><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Mode</th><th style="text-align:right">Amount ('+u+')</th><th class="noprint"></th></tr></thead><tbody>'+tr+"</tbody></table></div>"}
+(function(){STOCK=LS("lr_stock");ACC=LS("lr_acc");MOVES=LS("lr_moves");document.body.setAttribute("data-v","rep")})();
+
+
+/* ================= hospital documents ================= */
+let DOCS=[],DC={},CUR=null,DQ="";
+const HP=[["mr","MR no"],["pn","Patient name"],["ag","Age / gender"],["dt","Date","d"]];
+const WARD="s:General|Private|Semi-private|Labour room|ICU|Nursery|Surgical|Medical";
+const ANES="s:General|Spinal|Local|Sedation|None";
+const TP=[
+{id:"adm",name:"Admission Card",ttl:"PATIENT ADMISSION CARD",pre:"ADM-",f:[["mr","MR no (issued)"],["no","Admission no"],["dt","Date of admission","d"],["pn","Patient name"],["ag","Age / gender"],["rel","S/O, D/O, W/O"],["cnic","CNIC no"],["con","Contact no"],["addr","Address","t",1],["ward","Ward",WARD],["bed","Bed no"],["dr","Consultant / Doctor"],["ref","Referred by"],["dx","Provisional diagnosis","ta",1],["allergy","Known allergies"],["adv","Advance paid"],["nok","Guardian / next of kin"],["nokc","Guardian contact no"]],sig:["Patient / Guardian","Admission clerk","Medical officer"]},
+{id:"trt",name:"Treatment Sheet",ttl:"TREATMENT SHEET",f:[...HP,["ward","Ward",WARD],["bed","Bed no"],["dr","Consultant / Doctor"],["wt","Weight (kg)"],["dx","Diagnosis","ta",1],["allergy","Allergies","t",1]],tbl:["Date","Time","Medicine","Dose","Route","Frequency","Given by"],n:14,sig:["Doctor","Nurse in charge"]},
+{id:"birth",name:"Birth Certificate",ttl:"BIRTH CERTIFICATE",pre:"BC-",f:[["no","Certificate no"],["dt","Date of issue","d"],["cn","Child name"],["sex","Sex","s:Male|Female"],["dob","Date of birth","d"],["tob","Time of birth"],["wt","Birth weight (kg)"],["dlv","Type of delivery","s:Normal vaginal|Caesarean section|Assisted"],["fa","Father name"],["fc","Father CNIC"],["mo","Mother name"],["mc","Mother CNIC"],["addr","Permanent address","t",1],["plc","Place of birth","t",1],["att","Attended by","t",1]],txt:"This is to certify that the above-mentioned child was born at this institution on the date and time stated above, as per the hospital record.",sig:["Doctor / Midwife","Medical superintendent"]},
+{id:"dis",name:"Discharge Slip",ttl:"DISCHARGE SLIP",mode:"slip",f:[["mr","Adm No"],["pn","Patient name"],["rel","D/O/W/N name"],["ag","Age"],["gen","Gender"],["doa","Date of admission","d"],["dod","Date of discharge","d"],["dos","Date of surgery","d"],["tos","Type of surgery"],["addr","Address"],["dx","Diagnosis"],["inv","Investigation","ta",1],["trt","Treatment at hospital","ta",1],["home","Home treatment","ta",1],["cn","C/N name and sig"],["dr","Dr name and signature"]],sig:[]},
+{id:"diet",name:"Diabetic Diet Sheet",ttl:"DIABETIC DIET SHEET",mode:"diet",f:[],sig:[]},
+{id:"rx",name:"Prescription / OPD Slip",ttl:"PRESCRIPTION",f:[...HP,["wt","Weight (kg)"],["bp","BP"],["dx","Diagnosis / complaints","ta",1]],tbl:["Medicine","Dose","Frequency","Duration"],n:10,txt:"",sig:["Doctor's signature"]},
+{id:"vit",name:"Vital Signs Chart",ttl:"VITAL SIGNS / NURSING CHART",f:[...HP,["ward","Ward",WARD],["bed","Bed no"],["dr","Consultant / Doctor"]],tbl:["Date","Time","BP","Pulse","Temp","Resp","SpO2","Sign"],n:16,sig:["Nurse in charge"]},
+{id:"io",name:"Intake / Output Chart",ttl:"INTAKE / OUTPUT CHART",f:[...HP,["ward","Ward",WARD],["bed","Bed no"]],tbl:["Date","Time","Oral intake (ml)","IV intake (ml)","Urine (ml)","Other output","Sign"],n:14,sig:["Nurse in charge"]},
+{id:"prog",name:"Progress / Round Notes",ttl:"DOCTOR'S PROGRESS NOTES",f:[...HP,["ward","Ward",WARD],["bed","Bed no"],["dx","Diagnosis","t",1]],tbl:["Date / Time","Notes and orders","Doctor sign"],n:12,sig:["Consultant"]},
+{id:"op",name:"Operation Notes",ttl:"OPERATION NOTES",f:[...HP,["surg","Surgeon"],["asst","Assistant"],["anes","Anaesthesia",ANES],["anesd","Anaesthetist"],["proc","Procedure / operation","ta",1],["pre","Pre-operative diagnosis","ta",1],["post","Post-operative diagnosis","ta",1],["find","Findings","ta",1],["steps","Procedure details","ta",1],["blood","Blood loss"],["comp","Complications"],["plan","Post-operative plan","ta",1]],sig:["Surgeon","Anaesthetist"]},
+{id:"cons",name:"Consent Form",ttl:"CONSENT FOR TREATMENT / SURGERY",f:[...HP,["proc","Procedure / treatment","ta",1],["anes","Anaesthesia",ANES],["dr","Doctor"],["wit","Witness name"],["rel","Relation to patient"]],txt:"I, the undersigned patient / guardian, have been informed about the nature, benefits, risks and alternatives of the procedure named above, and I give my free consent for it. I understand that no guarantee of result has been given.",sig:["Patient / Guardian (thumb impression)","Witness","Doctor"]},
+{id:"med",name:"Medical Certificate",ttl:"MEDICAL CERTIFICATE",pre:"MC-",f:[["no","Certificate no"],["dt","Date","d"],["pn","Patient name"],["ag","Age / gender"],["type","Certificate type","s:Sick leave|Rest advised|Fitness"],["days","Number of days"],["from","From","d"],["to","To","d"],["dx","Diagnosis / condition","ta",1]],txt:"This is to certify that the above-named person was examined and found suffering from the condition stated above, and is advised rest / found fit for the period mentioned.",sig:["Doctor (stamp and signature)"]},
+{id:"ref",name:"Referral Letter",ttl:"REFERRAL LETTER",f:[...HP,["to","Referred to (doctor / hospital)","t",1],["reason","Reason for referral","ta",1],["hx","Brief history and treatment given","ta",1]],sig:["Referring doctor"]},
+{id:"death",name:"Death Certificate",ttl:"DEATH CERTIFICATE",pre:"DC-",f:[["no","Certificate no"],["dt","Date of issue","d"],["pn","Name of deceased"],["ag","Age / gender"],["rel","S/O, D/O, W/O"],["cnic","CNIC no"],["addr","Address","t",1],["doa","Date of admission","d"],["dod","Date of death","d"],["tod","Time of death"],["dr","Treating doctor"],["cause","Cause of death","ta",1]],txt:"This is to certify that the above-named person died at this institution on the date and time stated above, as per the hospital record.",sig:["Doctor","Medical superintendent"]}
+];
+const todayD=()=>today();
+const mrk=x=>String(x==null?"":x).trim().toLowerCase();
+const PKEYS=["pn","ag","rel","cnic","con","addr","ward","bed","dr","dx","allergy","wt","nok","nokc"];
+let PTS={},PSEL="",PQ="";
+function upsertPt(o,quiet){
+ const k=mrk(o.mr);if(!k)return;
+ if(!PTS[k]&&!String(o.pn||"").trim())return;
+ const p=PTS[k]||(PTS[k]={});p.mr=String(o.mr).trim();
+ PKEYS.forEach(f=>{if(o[f]!=null&&String(o[f]).trim())p[f]=o[f]});
+ if(o.doa&&String(o.doa).trim())p.doa=o.doa;
+ if(!quiet)sv("lr_pts",PTS)}
+function prefill(T0,v,p){
+ if(!p)return;
+ T0.f.forEach(f=>{const k=f[0];if(PKEYS.indexOf(k)>-1&&!String(v[k]||"").trim()&&p[k])v[k]=p[k]});
+ if(T0.f.some(f=>f[0]==="doa")&&p.doa&&!v.doa)v.doa=p.doa}
+function fld(f,v){
+ const k=f[0],t=f[2]||"t",w=f[3]?" w":"",val=v==null?"":esc(v);let c;
+ if(t==="ta")c='<textarea data-k="'+k+'" rows="2">'+val+"</textarea>";
+ else if(t.slice(0,2)==="s:")c='<select data-k="'+k+'"><option></option>'+t.slice(2).split("|").map(o=>"<option"+(o===v?" selected":"")+">"+o+"</option>").join("")+"</select>";
+ else c='<input data-k="'+k+'" type="'+(t==="d"?"date":"text")+'" value="'+val+'" autocomplete="off"'+(k==="mr"?' onchange="docMR()"':"")+">";
+ return '<label class="dfl'+w+'">'+esc(f[1])+c+"</label>"}
+function markNav(id){document.querySelectorAll(".nv[data-d]").forEach(b=>b.classList.toggle("on",b.dataset.d===id));const n=document.querySelector(".nv[data-v=doc]");if(n&&id)n.classList.remove("on")}
+function newDoc(id,mr){
+ const T0=TP.find(x=>x.id===id),v={};
+ T0.f.forEach(f=>{if(f[2]==="d"&&f[0]==="dt")v[f[0]]=todayD()});if(T0.id==="dis")v.dod=todayD();
+ CUR={};
+ if(T0.pre){v.no=T0.pre+("000"+(DC[id]||1)).slice(-4);CUR.dno=v.no}
+ if(mr){v.mr=mr;prefill(T0,v,PTS[mrk(mr)])}
+ Object.assign(CUR,{tpl:id,id:null,vals:v,rows:T0.tbl?Array.from({length:T0.n||12},()=>[]):[]});
+ renderDocs();markNav(id)}
+function docNew(id,mr){if(ROLE==="guest")return toast(RO);go("doc");newDoc(id,mr)}
+function openDoc(id){const r=DOCS.find(x=>x.id===id);if(!r)return;go("doc");CUR={tpl:r.tpl,id:r.id,vals:clone(r.vals),rows:clone(r.rows||[])};renderDocs();markNav(r.tpl)}
+function delDoc(id){if(confirm("Delete this saved document?")){DOCS=DOCS.filter(x=>x.id!==id);sv("lr_docs",DOCS);renderDocs()}}
+function collectDoc(){
+ const b=$("v-doc");b.querySelectorAll("[data-k]").forEach(e=>CUR.vals[e.dataset.k]=("value" in e)?e.value:e.innerText);
+ const rows=[];b.querySelectorAll("input[data-r]").forEach(e=>{const r=+e.dataset.r;(rows[r]=rows[r]||[])[+e.dataset.c]=e.value});
+ if(rows.length)CUR.rows=Array.from(rows,r=>r||[])}
+function saveDoc(quiet){
+ collectDoc();const T0=TP.find(x=>x.id===CUR.tpl),v=CUR.vals;
+ const rec={id:CUR.id||Date.now()+"",tpl:CUR.tpl,savedAt:new Date().toLocaleString(),d:v.dt||v.doa||todayD(),name:v.pn||v.cn||"",vals:clone(v),rows:clone(CUR.rows)};
+ const i=DOCS.findIndex(x=>x.id===rec.id);
+ if(i>-1)DOCS[i]=rec;else{DOCS.unshift(rec);if(T0.pre&&v.no===CUR.dno){DC[T0.id]=(DC[T0.id]||1)+1;sv("lr_dc",DC)}}
+ CUR.id=rec.id;sv("lr_docs",DOCS);
+ const o=Object.assign({},v);if(T0.id==="adm")o.doa=v.dt;upsertPt(o);
+ if(!quiet){const m=$("dmsg");if(m){m.textContent="Saved";setTimeout(()=>{m.textContent=""},1800)}}}
+function printDoc(){
+ if(!CUR)return window.print();
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ saveDoc(true);const old=document.title,T0=TP.find(x=>x.id===CUR.tpl);
+ document.title=(T0.name+"_"+(CUR.vals.pn||CUR.vals.cn||"")).replace(/[\/\\:*?"<>|]+/g,"-");window.print();document.title=old}
+const printAny=()=>ROLE==="guest"?window.print():VIEW==="doc"&&CUR?printDoc():window.print();
+function docBack(){if(ROLE==="guest"){CUR=null;markNav("");return renderDocs()}collectDoc();if(CUR.vals.pn||CUR.vals.cn)saveDoc(true);CUR=null;markNav("");renderDocs()}
+function docRow(){collectDoc();CUR.rows.push([]);renderDocEdit(1)}
+function docFromRep(){collectDoc();CUR.vals.mr=$("mr").value;CUR.vals.pn=$("pn").value;CUR.vals.ag=$("ag").value;renderDocEdit(1)}
+function docMR(){collectDoc();const T0=TP.find(x=>x.id===CUR.tpl);prefill(T0,CUR.vals,PTS[mrk(CUR.vals.mr)]);renderDocEdit(1)}
+function issueMR(){
+ collectDoc();let c=ld("lr_mrc");
+ if(c==null){const x=prompt("Enter the last MR serial number you issued (digits only, e.g. 25222):");if(x===null)return;c=String(parseInt(x,10)||0)}
+ c=parseInt(c,10)+1;st("lr_mrc",String(c));
+ CUR.vals.mr=c+"-"+String(new Date().getFullYear()).slice(-2);renderDocEdit(1)}
+function fitTa(r){r.querySelectorAll("textarea").forEach(t=>{t.style.height="auto";t.style.height=Math.max(30,t.scrollHeight)+"px"})}
+function renderDocEdit(nf){
+ const T0=TP.find(x=>x.id===CUR.tpl),v=CUR.vals,x=S.hdr,hasMR=T0.f.some(f=>f[0]==="mr");
+ let o='<div class="tbar noprint"><button class="tb" onclick="docBack()">&larr; Back</button><button class="tb go" onclick="saveDoc()">Save</button><button class="tb go" onclick="printDoc()">Print<kbd>F12</kbd></button>'+(hasMR?'<button class="tb" onclick="issueMR()">Issue next MR no</button>':"")+(T0.mode==="diet"?'<select class="tb" onchange="dietFs(this.value)">'+[14,15,16,17,18].map(n=>"<option"+((v.fs||16)==n?" selected":"")+' value="'+n+'">Text size '+n+"</option>").join("")+"</select>":"")+'<span id="dmsg" style="color:#067647;font-weight:700"></span><small>'+(hasMR?"Type the MR no and press Enter: patient details are filled in automatically.":"")+"</small></div>";
+ if(T0.mode==="slip")o+=slipHTML(v,x);else if(T0.mode==="diet")o+=dietHTML(v,x);else{o+='<div class="page dpaper"><div class="hdr">'+(x.logo?'<img src="'+x.logo+'" style="height:'+x.lh+'px" alt="">':"")+'<div class="tx"><div class="hn">'+esc(x.name)+'</div><div class="ha">'+esc(x.addr)+'</div></div></div><div class="ttl">'+esc(T0.ttl)+'</div><div class="df">'+T0.f.map(f=>fld(f,v[f[0]])).join("")+"</div>";
+ if(T0.tbl)o+='<table class="dtb"><thead><tr>'+T0.tbl.map(c=>"<th>"+esc(c)+"</th>").join("")+"</tr></thead><tbody>"+CUR.rows.map((r,i)=>"<tr>"+T0.tbl.map((c,j)=>'<td><input data-r="'+i+'" data-c="'+j+'" value="'+esc(r[j]||"")+'" autocomplete="off"></td>').join("")+"</tr>").join("")+'</tbody></table><button class="mb noprint" style="margin-top:6px" onclick="docRow()">+ Add row</button>';
+ if(T0.txt)o+='<p class="dtx">'+esc(T0.txt)+"</p>";
+ o+='<div class="sig">'+T0.sig.map(s=>"<div>"+esc(s)+"</div>").join("")+"</div></div>"}
+ const box=$("v-doc");box.innerHTML='<div class="mod">'+o+"</div>";
+ box.oninput=e=>{if(e.target.tagName==="TEXTAREA")fitTa(e.target.parentNode.parentNode)};
+ fitTa(box);const f0=box.querySelector("[data-k]");if(f0&&!CUR.id&&!nf)f0.focus()}
+function renderDocs(f){
+ if(CUR)return renderDocEdit();
+ const q=DQ.toLowerCase(),rows=DOCS.filter(r=>!q||((r.name||"")+" "+(r.vals.no||"")+" "+(r.vals.mr||"")+" "+r.d).toLowerCase().indexOf(q)>-1);
+ let tr="";
+ rows.forEach(r=>{const T0=TP.find(x=>x.id===r.tpl)||{name:r.tpl};
+  tr+="<tr><td>"+dmy(r.d)+"</td><td>"+esc(T0.name)+"</td><td>"+esc(r.vals.mr||"")+"</td><td>"+esc(r.name)+"</td><td>"+esc(r.vals.no||"")+'</td><td style="white-space:nowrap"><button class="mb" onclick="openDoc(\''+r.id+'\')">Open</button><button class="mb d" onclick="delDoc(\''+r.id+'\')">&#10005;</button></td></tr>'});
+ if(!tr)tr='<tr><td colspan="6" style="text-align:center;color:#667085;padding:22px">No saved documents yet. Choose a document from the left panel to create one.</td></tr>';
+ $("v-doc").innerHTML='<div class="mod"><div class="tbar noprint"><b style="color:var(--navy)">Saved documents</b><input id="dq" placeholder="Search MR no, name, number or date" value="'+esc(DQ)+'" oninput="DQ=this.value;renderDocs(1)"></div><table class="dt"><thead><tr><th>Date</th><th>Document</th><th>MR no</th><th>Patient</th><th>No</th><th></th></tr></thead><tbody>'+tr+"</tbody></table></div>";
+ if(f){const e=$("dq");e.focus();e.setSelectionRange(99,99)}}
+
+/* ---- patient file ---- */
+function patEnter(){const q=PQ.trim().toLowerCase();if(!q)return;const ps=Object.values(PTS),ex=ps.find(p=>mrk(p.mr)===q),p=ex||ps.find(x=>(x.mr+" "+(x.pn||"")).toLowerCase().indexOf(q)>-1);if(p){PSEL=p.mr;renderPat()}}
+function renderPat(f){
+ const q=PQ.trim().toLowerCase(),box=$("v-pat");
+ let o='<div class="mod"><div class="tbar noprint"><input id="pq" placeholder="Type MR no or patient name, then Enter" value="'+esc(PQ)+'" oninput="PQ=this.value;PSEL=\'\';renderPat(1)" onkeydown="if(event.key===\'Enter\')patEnter()"></div>';
+ const p=PSEL?PTS[mrk(PSEL)]:null;
+ if(!p){
+  const list=Object.values(PTS).filter(x=>!q||(x.mr+" "+(x.pn||"")).toLowerCase().indexOf(q)>-1).slice(0,40);
+  let tr="";list.forEach(x=>{tr+="<tr><td>"+esc(x.mr)+"</td><td>"+esc(x.pn)+"</td><td>"+esc(x.ag)+"</td><td>"+esc(x.ward||"")+"</td><td>"+esc(x.dr||"")+'</td><td><button class="mb" onclick="PSEL=decodeURIComponent(\''+encodeURIComponent(x.mr)+'\');renderPat()">Open file</button></td></tr>'});
+  if(!tr)tr='<tr><td colspan="6" style="text-align:center;color:#667085;padding:22px">No patients yet. A patient is added when you save an admission card or a lab report with an MR no and a name.</td></tr>';
+  box.innerHTML=o+'<table class="dt"><thead><tr><th>MR no</th><th>Patient</th><th>Age / gender</th><th>Ward</th><th>Doctor</th><th></th></tr></thead><tbody>'+tr+"</tbody></table></div>";
+ }else{
+  const k=mrk(p.mr),docs=DOCS.filter(r=>mrk(r.vals.mr)===k),labs=SAVED.filter(r=>mrk(r.mr)===k);
+  let bill=0;labs.forEach(r=>{if(r.inv)bill+=calcInv(r.inv).net});
+  const info=[["MR no",p.mr],["Name",p.pn],["Age / gender",p.ag],["Contact",p.con],["Ward / bed",(p.ward||"")+(p.bed?" / "+p.bed:"")],["Doctor",p.dr],["Admitted",dmy(p.doa)],["Diagnosis",p.dx],["Allergies",p.allergy],["Lab bills ("+U()+")",fmt(bill)]];
+  const em=encodeURIComponent(p.mr);
+  o+='<button class="tb noprint" onclick="PSEL=\'\';renderPat()">&larr; All patients</button><div class="stats" style="grid-template-columns:repeat(5,1fr);margin-top:10px">'+info.map(i=>'<div class="stat"><b style="font-size:15px">'+esc(i[1]||"-")+"</b><span>"+i[0]+"</span></div>").join("")+'</div><div class="tbar noprint"><b style="color:var(--navy)">New document for this patient:</b>'+TP.map(t=>'<button class="mb" onclick="docNew(\''+t.id+"',decodeURIComponent('"+em+"'))\">"+esc(t.name)+"</button>").join("")+"</div>";
+  let lt="";labs.forEach(r=>{lt+="<tr><td>"+esc(r.dt||r.savedAt)+"</td><td>"+esc((r.sections||[]).map(s=>s.k.toUpperCase()).join(", "))+"</td><td>"+(r.inv?esc(S.inv.cur||"Rs")+" "+fmt(calcInv(r.inv).net):"-")+'</td><td><button class="mb" onclick="loadReport(\''+r.id+'\')">Open</button></td></tr>'});
+  if(!lt)lt='<tr><td colspan="4" style="color:#667085;padding:14px">No lab reports saved for this MR no.</td></tr>';
+  let dt="";docs.forEach(r=>{const T0=TP.find(x=>x.id===r.tpl)||{name:r.tpl};dt+="<tr><td>"+dmy(r.d)+"</td><td>"+esc(T0.name)+"</td><td>"+esc(r.vals.no||"")+'</td><td><button class="mb" onclick="openDoc(\''+r.id+'\')">Open</button></td></tr>'});
+  if(!dt)dt='<tr><td colspan="4" style="color:#667085;padding:14px">No documents saved for this MR no.</td></tr>';
+  box.innerHTML=o+'<h3 style="margin:14px 0 6px;color:var(--navy)">Lab reports</h3><table class="dt"><thead><tr><th>Date</th><th>Tests</th><th>Bill</th><th></th></tr></thead><tbody>'+lt+'</tbody></table><h3 style="margin:16px 0 6px;color:var(--navy)">Documents</h3><table class="dt"><thead><tr><th>Date</th><th>Document</th><th>No</th><th></th></tr></thead><tbody>'+dt+"</tbody></table></div>";
+ }
+ if(f){const e=$("pq");e.focus();e.setSelectionRange(99,99)}}
+function buildDocNav(){
+ const n=$("docNav");if(!n)return;n.innerHTML="";
+ TP.forEach(t=>{const b=h("button",{class:"nv sm","data-d":t.id,type:"button"},[h("span",{t:t.name})]);b.onclick=()=>docNew(t.id);n.append(b)})}
+/* lab report: MR no fills the patient */
+function fillFromMR(){const p=PTS[mrk($("mr").value)];if(!p)return;if(!$("pn").value.trim()&&p.pn)$("pn").value=p.pn;if(!$("ag").value.trim()&&p.ag)$("ag").value=p.ag}
+(function(){
+ DOCS=LS("lr_docs");try{DC=JSON.parse(ld("lr_dc"))||{}}catch(e){DC={}}
+ try{PTS=JSON.parse(ld("lr_pts"))||{}}catch(e){PTS={}}
+ if(Array.isArray(PTS))PTS={};
+ DOCS.slice().reverse().forEach(r=>{const o=Object.assign({},r.vals);if(r.tpl==="adm")o.doa=r.vals.dt;upsertPt(o,1)});
+ SAVED.slice().reverse().forEach(r=>upsertPt({mr:r.mr,pn:r.pn,ag:r.ag},1));
+ sv("lr_pts",PTS);buildDocNav();$("mr").addEventListener("change",fillFromMR)})();
+
+
+/* ================= dashboard + auto link of lab tests to stock ================= */
+function isoD(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function repDay(r){if(r.iso)return r.iso;const d=new Date(r.savedAt);return isNaN(d)?"":isoD(d)}
+const isLow=i=>num(i.min)>0&&num(i.qty)<=num(i.min);
+function syncTestStock(force){
+ let n=0;
+ S.tests.forEach(t=>{
+  if(t.isBlank||t.k==="blank")return;
+  const dang=t.stk&&!STOCK.some(i=>i.id===t.stk);
+  if(!(t.stk===undefined||(force&&(!t.stk||dang))))return;
+  const nm=[t.k,t.h].map(x=>String(x||"").trim().toLowerCase());
+  let it=STOCK.find(i=>nm.indexOf(String(i.n||"").trim().toLowerCase())>-1);
+  if(!it){it={id:Date.now()+"_"+Math.random().toString(36).slice(2,7),n:t.h,cat:"Lab tests",qty:"0",unit:"tests",cost:"0",price:"0",min:"0",exp:""};STOCK.push(it)}
+  t.stk=it.id;if(!t.use)t.use="1";n++});
+ if(n){save();sv("lr_stock",STOCK)}
+ return n}
+function linkTests(){const n=syncTestStock(true);alert(n?n+" lab test(s) linked to inventory. Now add the quantity of each with + Purchase.":"All lab tests are already linked to inventory.");renderStock()}
+function bars(vals,labels,fm,days){
+ const mx=Math.max.apply(null,vals.concat([1])),cur=DSEL||today();
+ return '<div class="bars">'+vals.map((v,i)=>'<div class="c'+(days[i]===cur?" sel":"")+'" onclick="pickDay(\''+days[i]+'\')" title="Click to see this day"><b>'+(v?fm(v):"")+'</b><i style="height:'+Math.round(v/mx*78)+'%"></i><em>'+labels[i]+"</em></div>").join("")+"</div>"}
+function afterLogin(){
+ document.body.setAttribute("data-role",ROLE||"");
+ const rb=$("rb");const dl=Math.max(0,Math.ceil((ACT_EXP-Date.now())/864e5));
+ if(rb)rb.textContent=ROLE==="admin"?"Admin | activation: "+dl+" days left":ROLE==="guest"?"Guest: view only (lab and saved reports work) | activation: "+dl+" days left":"";
+ if(ROLE&&dl<=5)setTimeout(()=>toast("Activation ends in "+dl+" day(s). You will be asked for the activation code again."),800);
+ if(ROLE==="guest")guestWatch();
+ if(ROLE)go(ROLE==="guest"?"rep":"dash")}
+const RO="View only. Guest access cannot make changes here.";
+function toast(m){let t=$("toast");if(!t){t=h("div",{id:"toast"});document.body.append(t)}t.textContent=m;t.className="on";clearTimeout(window._tt);window._tt=setTimeout(()=>{t.className=""},2400)}
+/* guest: everything is visible, but only lab reports and saved reports can be used */
+let GOBS=null;
+function lockUI(){
+ if(ROLE!=="guest")return;
+ const W=["editItem(","stockIn(","stockOut(","delItem(","linkTests(","editAcc(","delAcc(","docNew(","delDoc(","docRow(","issueMR(","saveDoc(","printDoc(","docFromRep("];
+ document.querySelectorAll("#v-dash button,#v-pat button,#v-inv button,#v-acc button,#v-doc button").forEach(b=>{const o=b.getAttribute("onclick")||"";if(W.some(w=>o.indexOf(w)>-1))b.remove()});
+ document.querySelectorAll("#v-doc [data-k],#v-doc input[data-r],#setBody input,#setBody textarea,#setBody select").forEach(e=>{e.disabled=true});
+ document.querySelectorAll("#v-doc [contenteditable]").forEach(e=>e.setAttribute("contenteditable","false"));
+ document.querySelectorAll("#setBody button").forEach(b=>{if(!(b.parentNode.classList.contains("sr")&&b===b.parentNode.firstElementChild))b.remove()});
+ document.querySelectorAll("#mSet .btn.red,#savedBody button.red").forEach(b=>b.remove())}
+function guestWatch(){
+ if(!GOBS){GOBS=new MutationObserver(lockUI);["v-dash","v-pat","v-inv","v-acc","v-doc","setBody","savedBody","mSet"].forEach(id=>{const e=$(id);if(e)GOBS.observe(e,{childList:true,subtree:true})})}
+ lockUI()}
+let DSEL="";
+function pickDay(d){DSEL=(!d||DSEL===d||d===today())?"":d;renderDash()}
+function renderDash(){
+ const now=new Date(),tdy=today(),t0=DSEL||tdy,sel=t0!==tdy,m0=t0.slice(0,7),u=U(),hr=now.getHours();
+ const sd=sel?new Date(t0+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"}):"today";
+ const greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+ const reps=SAVED.filter(r=>repDay(r)===t0);
+ const pset={};
+ reps.forEach(r=>{pset[mrk(r.mr)||("n:"+mrk(r.pn))]=1});
+ DOCS.forEach(r=>{if((r.d||"")===t0){const k=mrk(r.vals.mr)||("n:"+mrk(r.name));if(k!=="n:")pset[k]=1}});
+ const tcount={};let tests=0;
+ reps.forEach(r=>(r.sections||[]).forEach(s=>{if(s.k==="blank")return;tcount[s.k]=(tcount[s.k]||0)+1;tests++}));
+ const sum=(a,ty,f)=>a.filter(x=>x.type===ty&&f(x.d||"")).reduce((z,x)=>z+num(x.amt),0);
+ const incT=sum(ACC,"Income",d=>d===t0),expT=sum(ACC,"Expense",d=>d===t0);
+ const incM=sum(ACC,"Income",d=>d.slice(0,7)===m0),expM=sum(ACC,"Expense",d=>d.slice(0,7)===m0);
+ const repM=SAVED.filter(r=>repDay(r).slice(0,7)===m0).length;
+ const adm={},out={};
+ DOCS.forEach(r=>{const k=mrk(r.vals.mr);if(!k)return;if(r.tpl==="adm")adm[k]=1;if(r.tpl==="dis"||r.tpl==="death")out[k]=1});
+ const inN=Object.keys(adm).filter(k=>!out[k]).length;
+ const soonT=Date.now()+30*864e5,lows=STOCK.filter(isLow),exps=STOCK.filter(i=>i.exp&&+new Date(i.exp)<soonT);
+ /* tests done today with stock used */
+ let tr="";
+ Object.keys(tcount).sort((a,b)=>tcount[b]-tcount[a]).forEach(k=>{
+  const t=S.tests.find(x=>x.k===k),it=t&&t.stk?STOCK.find(i=>i.id===t.stk):null,used=it?tcount[k]*(num(t.use)||1):0;
+  tr+="<tr><td>"+esc(t?t.h:k.toUpperCase())+'</td><td class=r><b>'+tcount[k]+"</b></td><td>"+(it?esc(it.n):'<span style="color:#98a2b3">not linked</span>')+'</td><td class=r>'+(it?"- "+used:"")+'</td><td class=r>'+(it?esc(it.qty)+" left":"")+"</td></tr>"});
+ if(!tr)tr='<tr><td colspan="5" style="text-align:center;color:#667085;padding:20px">No lab tests printed for this day.</td></tr>';
+ /* payments */
+ const pays=ACC.filter(x=>x.type==="Income"&&x.d===t0).slice(0,8);let pr="";
+ pays.forEach(x=>{pr+="<tr><td>"+esc(x.desc||x.cat)+"</td><td>"+esc(x.mode)+'</td><td class=r style="font-weight:700;color:#067647">'+fmt(num(x.amt))+"</td></tr>"});
+ if(!pr)pr='<tr><td colspan="3" style="text-align:center;color:#667085;padding:20px">No payments received for this day.</td></tr>';
+ /* last 7 days */
+ const days=[],labs=[],rc=[],rv=[];
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=isoD(d);days.push(k);labs.push(d.toLocaleDateString("en-GB",{weekday:"short"}));
+  rc.push(SAVED.filter(r=>repDay(r)===k).length);rv.push(sum(ACC,"Income",x=>x===k))}
+ /* stock used today */
+ const used={};MOVES.filter(m=>m.type==="Used"&&m.d===t0).forEach(m=>{(used[m.item]=used[m.item]||{n:m.name,q:0}).q+=num(m.qty)});
+ let ur="";Object.keys(used).forEach(id=>{const it=STOCK.find(i=>i.id===id);ur+="<tr><td>"+esc(used[id].n)+'</td><td class=r>- '+used[id].q+'</td><td class=r>'+(it?esc(it.qty):"")+"</td></tr>"});
+ if(!ur)ur='<tr><td colspan="3" style="text-align:center;color:#667085;padding:20px">No stock used for this day.</td></tr>';
+ let al="";
+ lows.slice(0,8).forEach(i=>{al+='<div class="al r"><b>'+esc(i.n)+"</b><span>"+esc(i.qty)+" "+esc(i.unit)+" left (alert at "+esc(i.min)+")</span></div>"});
+ if(!al)al='<div style="color:#667085;padding:8px 0">No low stock items.</div>';
+ const sx=STOCK.filter(i=>i.exp&&+new Date(i.exp)<Date.now()+90*864e5).sort((a,b)=>new Date(a.exp)-new Date(b.exp));let xr="";
+ sx.slice(0,12).forEach(i=>{const dl=Math.ceil((+new Date(i.exp)-Date.now())/864e5),cl=dl<=30?"r":dl<=60?"y":"g";
+  xr+="<tr><td>"+esc(i.n)+"</td><td>"+dmy(i.exp)+'</td><td><span class="bd '+cl+'">'+(dl<0?"Expired "+(-dl)+" days ago":dl+" days left")+'</span></td><td class=r>'+esc(i.qty)+" "+esc(i.unit)+"</td></tr>"});
+ if(!xr)xr='<tr><td colspan="4" style="text-align:center;color:#667085;padding:20px">No items expiring in the next 90 days.</td></tr>';
+ const k=(rgb,v,l,s,fn)=>'<button class="gt" style="--rgb:'+rgb+'" onclick="'+fn+'"><span>'+l+"</span><b>"+v+"</b><small>"+s+"</small></button>";
+ $("v-dash").innerHTML='<div class="mod dash"><div class="ph">'+esc(S.hdr.name)+" - Daily summary "+dmy(t0)+'</div><div class="hero"><div class="dh"><div><h2>'+(sel?"Daily summary: "+sd:greet)+"</h2><p>"+esc(S.hdr.name)+" &nbsp;|&nbsp; "+now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</p></div><div class="dq noprint">'+(sel?'<button class="tb" onclick="pickDay(\'\')">Show today</button>':"")+'<button class="tb" onclick="go(\'rep\')">New lab report</button><button class="tb" onclick="docNew(\'adm\')">New admission</button><button class="tb" onclick="go(\'pat\')">Patient file</button><button class="tb" onclick="go(\'inv\')">Inventory</button></div></div>'
+ +'<div class="gk">'+k("245,158,11",Object.keys(pset).length,"Patients "+sd,"Lab and hospital","go(\'pat\')")+k("59,130,246",reps.length,"Lab reports "+sd,repM+" this month","openSaved()")+k("139,92,246",tests,"Tests done "+sd,Object.keys(tcount).length+" different tests","document.getElementById(\'tdone\').scrollIntoView({behavior:\'smooth\'})")
+ +k("34,197,94",u+" "+fmt(incT),"Payments "+sd,"Month: "+u+" "+fmt(incM),"go(\'acc\')")+k("244,63,94",u+" "+fmt(expT),"Expenses "+sd,"Month: "+u+" "+fmt(expM),"go(\'acc\')")+k("20,184,166",inN,"Admitted now","Month profit: "+u+" "+fmt(incM-expM),"go(\'pat\')")+"</div></div>"
+ +'<div class="dg"><div><div class="pn" id="tdone"><h3>Tests done '+sd+' and stock used</h3><table class="dt"><thead><tr><th>Test</th><th style="text-align:right">Done</th><th>Stock item</th><th style="text-align:right">Used</th><th style="text-align:right">Balance</th></tr></thead><tbody>'+tr+'</tbody></table></div><div class="pn"><h3>Payments received '+sd+'<span>'+u+" "+fmt(incT)+'</span></h3><table class="dt"><thead><tr><th>Details</th><th>Mode</th><th style="text-align:right">Amount</th></tr></thead><tbody>'+pr+'</tbody></table></div><div class="pn"><h3>Short expiry items (next 90 days)<span style="color:'+(sx.length?"#b42318":"#067647")+'">'+sx.length+'</span></h3><table class="dt"><thead><tr><th>Item</th><th>Expiry</th><th>Status</th><th style="text-align:right">Stock</th></tr></thead><tbody>'+xr+"</tbody></table></div></div>"
+ +'<div><div class="pn"><h3>Lab reports, last 7 days</h3>'+bars(rc,labs,x=>x,days)+'</div><div class="pn"><h3>Payments, last 7 days</h3>'+bars(rv,labs,x=>fmt(x),days)+'</div><div class="pn"><h3>Stock used '+sd+'</h3><table class="dt"><thead><tr><th>Item</th><th style="text-align:right">Used</th><th style="text-align:right">Left</th></tr></thead><tbody>'+ur+'</tbody></table></div><div class="pn"><h3>Low stock alerts<span style="color:'+(lows.length?"#b42318":"#067647")+'">'+lows.length+"</span></h3>"+al+"</div></div></div></div>"}
+const PRICE0={cbc:500,rbs:150,bloodgroup:200,urinere:150,upt:200,hbshcvhiv:1500,uricacid:300,calcium:400,cholesterol:350,urea:300,creatinine:300,sbr:300,sgpt:350,typhidot:700,mp:200,hpylori:800,torch:3500,sbrtotaldirect:350,ketone:200,bhcg:800,tsh:800,hba1c:1200,cbccomplete:700,crossmatch:1000};
+function syncPrices(){let n=0;S.tests.forEach(t=>{if(t.isBlank||t.k==="blank"||t.p!==undefined)return;t.p=String(PRICE0[String(t.k).toLowerCase().replace(/[^a-z0-9]/g,"")]||300);n++});if(n)save()}
+/* a printed lab report gets its invoice prepared at once */
+function autoInvoice(){
+ const bs=Array.from(document.querySelectorAll("#rep tbody[data-k]")).filter(b=>b.getAttribute("data-k")!=="blank");
+ if(!bs.length)return;
+ const have={};INV.items.forEach(i=>{have[String(i.n||"").trim().toLowerCase()]=1});
+ bs.forEach(b=>{const t=S.tests.find(x=>x.k===b.getAttribute("data-k"));if(!t||have[String(t.h).trim().toLowerCase()])return;
+  if(INV.items.length===1&&!String(INV.items[0].n||"").trim()&&!String(INV.items[0].p||"").trim())INV.items=[];
+  INV.items.push({n:t.h,p:t.p==null?"":String(t.p)})});
+ if(INV.auto){const no=invNo();S.inv.next=(S.inv.next||1)+1;save();INV.auto=false;INV.no=no}
+ accFromInv()}
+function accFromInv(){
+ if(!INV.no)return;const c=calcInv(INV),ref="inv"+INV.no,amt=c.hasPaid?c.paid:c.net,desc="Invoice "+INV.no+" - "+($("pn").value||"patient"),a=ACC.find(x=>x.ref===ref);
+ if(a){a.amt=amt;a.desc=desc;sv("lr_acc",ACC)}else if(amt>0)addAcc({type:"Income",cat:"Lab tests",desc:desc,amt:amt,ref:ref})}
+(function(){syncTestStock();syncPrices();go("dash");setInterval(()=>{if(VIEW==="dash"&&!document.hidden)renderDash()},60000)})();
+
+/* ================= custom layouts: discharge slip + diabetic diet sheet ================= */
+const DIET1=[
+"میٹھی اشیاء جیسا کہ گڑ، چینی، شہد، گنا اور ہر وہ چیز جس میں یہ اشیاء کم یا زیادہ استعمال ہوئی ہیں ان اشیاء سے مکمل طور پر پرہیز کریں۔",
+"میدہ اور میدہ سے بننے والی ہر چیز مثلاً بسکٹ (نمکین/ میٹھا/ شوگر فری)، رس، سموسہ، پیسٹری، ڈبل روٹی (سفید/ ملکی)، الغرض بیکری میں ملنے / بکنے والی ہر چیز خواہ وہ میٹھی ہو یا نمکین، سے مکمل پرہیز کریں۔ صرف اچھی معیاری بیکری سے خریدا ہوا براؤن بریڈ کھا سکتے ہیں۔",
+"فائن (سفید) آٹے کی بجائے سرخ آٹا / چکی کا آٹا یا جو گھر کے پیسے ہوئے گندم کا سرخ آٹا استعمال کریں۔ فائن (سفید) آٹا مکمل طور پر بند کریں۔",
+"روٹی کا اندازہ طے کر لیں گھر کی بنی ہوئی روٹی بہت بڑی ہو سکتی ہے۔ لہذا بازار میں ملنے والی 20 روپے کی روٹی کا اندازہ لگا کر گھر کی روٹی کا وہ حصہ کھائیں جو آدھی یا ایک روٹی کے برابر ہو۔",
+"خوراک / دسترخوان پر بیٹھتے ہی اپنے حصے کی روٹی پہلے سے الگ کر کے کھانا شروع کریں تاکہ آپ معمول کے مطابق ایک مقدار کی روٹی کھائیں۔",
+"گھی کا استعمال بند کریں اور کھانے کا تیل احتیاط کے ساتھ کم استعمال کریں۔",
+"آلو، کچالو، شلجم اور چقندر کم مقدار میں کبھی کبھار کھا سکتے ہیں باقی تمام سبزیاں پیٹ بھر کر کھائی جا سکتی ہیں۔",
+"ہر قسم کی دالیں اور مصالحہ جات حسب ضرورت استعمال کی جا سکتی ہیں۔",
+"مرغی اور مچھلی حسب ضرورت جبکہ بغیر چربی کے چھوٹا اور بڑا گوشت کم مقدار میں استعمال کیا جا سکتا ہے۔ تلی ہوئی، ڈیپ فرائی مچھلی، مرغی گوشت سے بھی پرہیز کریں۔",
+"ہفتہ میں 2-1 بار ایک عدد درمیانہ سائز پلیٹ چاول کھا سکتے ہیں۔ گھر کے بنے ہوئے تیل میں بنے ہوئے، ابلے ہوئے چاول کھا سکتے ہیں۔ جبکہ بازار میں بنے ہوئے، گھی میں بنے ہوئے، دیگ میں بنے ہوئے، چارسدہ موٹے چاول اور بیکی چاول نہیں کھا سکتے۔"];
+const DIET2=[
+"دودھ اور دودھ سے بنی اشیاء مثلاً لسی / دہی / پنیر استعمال کی جا سکتی ہیں۔ البتہ بالائی مکھن اور دیسی گھی سے پرہیز کریں۔",
+"خشک میوہ جات سوائے کشمش کے 8 تا 6 دانے دن میں ایک بار ایک چیز مثلاً، بادام، چلغوزہ، اخروٹ وغیرہ سے کھا سکتے ہیں۔",
+"دن میں ایک یا دو عدد (ابلے ہوئے یا تیل میں بنے ہوئے) انڈے لے سکتے ہیں۔",
+"پھل کھانے کے ساتھ نہ لیں بلکہ کھانا کھانے کے بعد 2-3 گھنٹے بعد لیں۔",
+"دن میں ایک یا دو عدد پھل حسب ذائقہ لے سکتے ہیں جیسا کہ آڑو، سیب، امرود، مالٹا، ناشپاتی وغیرہ۔",
+"بڑے پھل جیسا کہ تربوز / خربوزہ / گرمہ / سردہ سے ایک درمیانے سائز کے سیب کے برابر لے سکتے ہیں اور چھوٹے پھل جیسا کہ خوبانی، آلوچہ، سٹرابری، لوکاٹ، ایک وقت میں 2-3 عدد لے سکتے ہیں۔ ایک سے زیادہ پھل ایک وقت میں نہ لیں۔ بلکہ ایک صبح اور ایک شام میں لیں۔",
+"ایک وقت میں چاول اور روٹی نہ کھائیں۔ بلکہ کوئی بھی ایک چیز ترکاری / سبزی کے ساتھ چمچ یا ہاتھ سے کھائیں۔",
+"دن میں 10-8 گلاس پانی ضرور پئیں۔",
+"مکئی کا آٹا، دلیہ، جو کا آٹا حسب ضرورت استعمال کریں۔",
+"برگر، پیزا، سپیگیٹی، نوڈلز، فاسٹ فوڈ کے استعمال سے پرہیز کریں۔",
+"دن میں 2 مرتبہ انسولین استعمال کرنے والے مریض وقت پر کھانا کھانے کا اہتمام لازمی کریں اور انسولین لگانے کے بعد بتائے ہوئے وقت کا انتظار کرنے کے بعد کھانا کھائیں اور انسولین لگانے کے 4-3 گھنٹے بعد ہلکی پھلکی غذا ضرور لیں جیسا کہ ایک گلاس دودھ / ایک کپ پھیکی چائے / انڈہ ابلا ہوا یا ایک عدد پھل۔",
+"2 بار انسولین لگانے والے مریض رات کو سوتے وقت ہلکی پھلکی غذا ضرور لیں تاکہ رات میں شوگر کم نہ ہو۔",
+"دن میں دو بار انسولین لگانے والے مریض کیلئے بہتر ہے کہ ایک عدد پھل انسولین لگانے کے 4 گھنٹے کے بعد لیں۔",
+"چائے میں شوگر فری گولی جیسا کہ Canderel / Sucral وغیرہ استعمال کر سکتے ہیں۔"];
+const DIETX=[
+"شوگر کے ہر مریض کیلئے 30 منٹ روزانہ ورزش انتہائی ضروری ہے۔ آدھا گھنٹہ چلنا / واک کرنا اپنے پر لازم کر لیں اور کسی بھی صورت ناغہ نہ کریں۔",
+"شوگر کے وہ مریض جن کا وزن بھی زیادہ ہے 1 گھنٹہ روزانہ واک کریں۔",
+"بھرے پیٹ خالی پیٹ دن اور رات کو کسی بھی وقت ورزش / واک کر سکتے ہیں۔",
+"گھر کا کام کاج، کپڑے دھونا، صفائی وغیرہ ورزش کے زمرے میں نہیں آتا۔ ان کاموں کے علاوہ وقت نکال کر واک کریں۔",
+"اگر 30 منٹ یا 1 گھنٹہ ایک ساتھ واک نہ کر سکے تو 10، 10 منٹ، 15، 15 منٹ کے وقفوں میں واک کریں۔",
+"صرف مستند ڈاکٹر کے تجویز کرنے پر واک میں کمی بیشی کر سکتے ہیں۔"];
+const DIETT="(شوگر کے مریض کے لئے احتیاطی تدابیر / خوراک کی پرہیز اور ورزش)";
+const DFOOT1="Address : Near Telenor tower Garh Lar Marghuz, Swabi";
+const DFOOT2="Email : saadanmedicalcomplex@mail.com   Contact : 0316-5911721";
+function imgTag(x,h){return x.logo?'<img src="'+x.logo+'" style="height:'+h+'px" alt="">':""}
+function inl(k,label,flex,type,v){
+ return '<label class="si" style="flex:'+flex+'">'+esc(label)+'<input data-k="'+k+'" type="'+(type||"text")+'" value="'+esc(v[k]==null?"":v[k])+'" autocomplete="off"'+(k==="mr"?' onchange="docMR()"':"")+"></label>"}
+function ruled(k,title,n,v){
+ return '<div class="sh">'+esc(title)+'</div><textarea data-k="'+k+'" class="rl" rows="'+n+'" style="min-height:'+(n*28)+'px">'+esc(v[k]==null?"":v[k])+"</textarea>"}
+function slipHTML(v,x){
+ return '<div class="page dpaper slip"><div class="shd">'+imgTag(x,84)+'<div class="stx"><div class="sn">'+esc(x.name)+'</div><div class="sa">'+esc((x.addr||"").split("\n")[0])+'</div></div></div><div class="sbar">DISCHARGE SLIP</div>'
+ +'<div class="sr1">'+inl("pn","Patient Name",2.2,"",v)+inl("rel","D/O/W/N Name",2,"",v)+inl("ag","Age",1,"",v)+inl("gen","Gender",1.1,"",v)+"</div>"
+ +'<div class="sr1">'+inl("mr","Adm No",2,"",v)+inl("doa","Date of Admission",2,"date",v)+inl("dod","Date of Discharge",2,"date",v)+"</div>"
+ +'<div class="sr1">'+inl("dos","Date of Surgery",1.4,"date",v)+inl("tos","Type of Surgery",2,"",v)+inl("addr","Address",2.4,"",v)+"</div>"
+ +'<div class="sr1">'+inl("dx","Diagnosis",1,"",v)+"</div>"
+ +ruled("inv","Investigation:",3,v)+ruled("trt","Treatment at Hospital",4,v)+ruled("home","Home Treatment",4,v)
+ +'<div class="sr1 sbt">'+inl("cn","C/N Name & Sig",1,"",v)+inl("dr","Dr Name & Signature",1,"",v)+"</div></div>"}
+function dietHTML(v,x){
+ const g=(k,d)=>v[k]!=null?v[k]:d,fs=v.fs||16;
+ const ce=(k,d,cls)=>'<div class="'+cls+'" contenteditable="true" spellcheck="false" data-k="'+k+'">'+esc(g(k,d))+"</div>";
+ const pt=(k,n,d)=>'<div class="dpt"><span class="dn">'+n+'.</span>'+ce(k,d,"dtx2")+"</div>";
+ const foot=(a,b)=>'<div class="dfoot">'+ce(a,DFOOT1,"dfl1")+ce(b,DFOOT2,"dfl1")+"</div>";
+ let p1="",p2="",px="";
+ DIET1.forEach((d,i)=>{p1+=pt("p"+(i+1),i+1,d)});
+ DIET2.forEach((d,i)=>{p2+=pt("p"+(i+11),i+11,d)});
+ DIETX.forEach((d,i)=>{px+='<div class="dpt dpp">'+ce("e"+(i+1),d,"dtx2")+"</div>"});
+ return '<div class="page dpaper diet" style="--fs:'+fs+'px"><div class="dpg"><div class="dhd">'+imgTag(x,110)+'<div class="dnm">'+esc(x.name)+"</div></div>"
+ +'<div class="ddoc">'+ce("d1","Assistant Professor","d1")+ce("d2","Dr Nadia Rani","d2")+ce("d3","Consultant Gynaecologist","d3")+"</div><hr>"
+ +ce("ttl",DIETT,"dttl")+"<hr>"+p1+foot("f1","f2")+'</div><div class="dpg">'+p2+'<div class="dex" contenteditable="true" spellcheck="false" data-k="exh">'+esc(g("exh","ورزش"))+"</div>"+px+foot("f3","f4")+"</div></div>"}
+function dietFs(n){collectDoc();CUR.vals.fs=n;renderDocEdit(1)}
+
+function syncPPB(){[["mr","pmr"],["dt","pdt"],["pn","ppn"],["ag","pag"],["dr","pdr"]].forEach(function(p){var e=document.getElementById(p[1]),i=document.getElementById(p[0]);if(e&&i)e.textContent=i.value})}
+window.addEventListener("beforeprint",syncPPB);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  const SB_URL = "https://ekrpvfizuxziaxsqcl.supabase.co";
+  const SB_KEY = "sb_publishable_d1Fyu9GcEiQ8Fjf22WgQXQ_vsdcL46L";
+  if (!window.supabase) return;
+  const sb = window.supabase.createClient(SB_URL, SB_KEY);
+  const KEYS = ["lr2","lr_saved_reports","lr_stock","lr_acc","lr_moves","lr_docs","lr_dc","lr_pts","lr_doc","lr_mrc"];
+  let pulling = false, timer = null;
+  async function pullCloud(){
+    pulling = true;
+    try{
+      const { data, error } = await sb.from("app_state").select("id,data").in("id", KEYS);
+      if (error || !data) return;
+      let changed = false;
+      data.forEach(row=>{
+        const val = typeof row.data === "string" ? row.data : JSON.stringify(row.data);
+        if (ld(row.id) !== val){ st(row.id, val); changed = true; }
+      });
+      if (changed && typeof toast === "function") toast("Cloud data synced. Refresh if needed.");
+    } finally { pulling = false; }
+  }
+  async function pushKey(k){
+    if (pulling) return;
+    const raw = ld(k); if (raw == null) return;
+    let payload = raw; try{ payload = JSON.parse(raw); }catch(e){}
+    await sb.from("app_state").upsert({ id: k, data: payload, updated_at: new Date().toISOString() });
+  }
+  const origSt = window.st;
+  if (typeof origSt === "function"){
+    window.st = function(k, v){
+      const ok = origSt(k, v);
+      if (ok && KEYS.indexOf(k) > -1){ clearTimeout(timer); timer = setTimeout(()=>pushKey(k), 400); }
+      return ok;
+    };
+  }
+  const origAfter = window.afterLogin;
+  window.afterLogin = function(){ if (typeof origAfter === "function") origAfter(); if (ROLE) pullCloud(); };
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  const SB_URL = "https://ekrpvfizuxziaxsqcl.supabase.co";
+  const SB_KEY = "sb_publishable_d1Fyu9GcEiQ8Fjf22WgQXQ_vsdcL46L";
+  if (!window.supabase) return;
+  const sb = window.supabase.createClient(SB_URL, SB_KEY);
+  const KEYS = ["lr2","lr_saved_reports","lr_stock","lr_acc","lr_moves","lr_docs","lr_dc","lr_pts","lr_doc","lr_mrc"];
+  let pulling = false, timer = null;
+  async function pullCloud(){
+    pulling = true;
+    try{
+      const { data, error } = await sb.from("app_state").select("id,data").in("id", KEYS);
+      if (error || !data) return;
+      let changed = false;
+      data.forEach(row=>{
+        const val = typeof row.data === "string" ? row.data : JSON.stringify(row.data);
+        if (ld(row.id) !== val){ st(row.id, val); changed = true; }
+      });
+      if (changed && typeof toast === "function") toast("Cloud data synced. Refresh if needed.");
+    } finally { pulling = false; }
+  }
+  async function pushKey(k){
+    if (pulling) return;
+    const raw = ld(k); if (raw == null) return;
+    let payload = raw; try{ payload = JSON.parse(raw); }catch(e){}
+    await sb.from("app_state").upsert({ id: k, data: payload, updated_at: new Date().toISOString() });
+  }
+  const origSt = window.st;
+  if (typeof origSt === "function"){
+    window.st = function(k, v){
+      const ok = origSt(k, v);
+      if (ok && KEYS.indexOf(k) > -1){ clearTimeout(timer); timer = setTimeout(()=>pushKey(k), 400); }
+      return ok;
+    };
+  }
+  const origAfter = window.afterLogin;
+  window.afterLogin = function(){ if (typeof origAfter === "function") origAfter(); if (ROLE) pullCloud(); };
+})();
+</script>
+</body>
+</html>
